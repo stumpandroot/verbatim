@@ -286,7 +286,7 @@ final class PhoneState {
     /// "Shure MV7 seems to be muted. Recording continues on the iPhone microphone."
     nonisolated static func mutedNote(_ w: MicWarning) -> String? {
         guard case .usingBuiltIn(_, let chosen, _) = w else { return nil }
-        return "\(chosen) seems to be muted. Recording continues on the iPhone microphone."
+        return "\(chosen) seems to be muted. Recording continues on the \(RecordingInputRules.builtInName)."
     }
 
     /// Copies Settings › Limit animation into the App Group, where the keyboard reads it (MotionMirror), and on a

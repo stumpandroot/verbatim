@@ -72,7 +72,10 @@ enum RecordingInputRules {
         }
     }
 
-    static let builtInName = "iPhone microphone"
+    /// True on an iPad: the app sets it once at launch (PhoneApp.swift), so these rules stay free of UIKit.
+    static var onPad = false
+    /// The device's own microphone, by name: "iPhone microphone", or "iPad microphone" on an iPad.
+    static var builtInName: String { onPad ? "iPad microphone" : "iPhone microphone" }
 
     /// The Record card's chip at rest: "Ready · AirPods Pro", or "Ready · iPhone microphone".
     static func readyText(_ input: RecordingInput?) -> String { "Ready \u{00B7} " + displayName(input) }
@@ -263,7 +266,7 @@ enum RecordingInputChecks {
         check("input: nothing listed is nil", R.choose(available: [], current: nil, chosen: nil) == nil)
 
         check("chip: Ready · AirPods Pro with AirPods in", R.readyText(R.choose(available: both, current: builtIn.uid, chosen: nil)) == "Ready \u{00B7} AirPods Pro")
-        check("chip: Ready · iPhone microphone, in sentence case", R.readyText(builtIn) == "Ready \u{00B7} iPhone microphone" && R.readyText(nil) == "Ready \u{00B7} iPhone microphone")
+        check("chip: Ready · iPhone microphone, in sentence case", R.readyText(builtIn) == "Ready \u{00B7} \(R.builtInName)" && R.readyText(nil) == "Ready \u{00B7} \(R.builtInName)")
         check("chip: an accessory with no name says what it is",
               R.displayName(RecordingInput(uid: "x", name: " ", kind: .bluetooth)) == "Bluetooth headset"
               && R.displayName(RecordingInput(uid: "y", name: "", kind: .usb)) == "USB microphone")
@@ -275,7 +278,7 @@ enum RecordingInputChecks {
               R.readyText(R.choose(available: rest, current: nil, chosen: nil)) == "Ready \u{00B7} AirPods Pro")
         check("chip at rest: the iPhone microphone is always listed", rest.contains { $0.kind == .builtIn })
         check("chip at rest: no headset, the iPhone microphone",
-              R.readyText(R.choose(available: R.known(inputs: [], bluetoothOutputs: [], sessionRecords: false), current: nil, chosen: nil)) == "Ready \u{00B7} iPhone microphone")
+              R.readyText(R.choose(available: R.known(inputs: [], bluetoothOutputs: [], sessionRecords: false), current: nil, chosen: nil)) == "Ready \u{00B7} \(R.builtInName)")
         let recording = R.known(inputs: [builtIn, airPods], bluetoothOutputs: [output], sessionRecords: true)
         check("chip: a recording session's own list is used as is, each input once",
               recording == [builtIn, airPods] && R.known(inputs: [builtIn, builtIn], bluetoothOutputs: [], sessionRecords: true).count == 1)

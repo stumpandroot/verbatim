@@ -1179,7 +1179,7 @@ final class Recorder: ObservableObject {
         setMicWarning(nil)
     }
 
-    static let phoneMicName = "the iPhone microphone"
+    static var phoneMicName: String { "the " + RecordingInputRules.builtInName }
 
     /// Moves a running recording to `uid` (the microphone menu, or AirPods coming up after a wait): the session's
     /// mode and input, then capture, when the engine keeps running on the old input. Paused, capture restarts on it

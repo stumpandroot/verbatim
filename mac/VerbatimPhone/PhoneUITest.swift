@@ -473,6 +473,8 @@ enum PhoneUITest {
             // Motion (DESIGN.md §7): Undo toasts, Delete's Undo, and Limit animation in the keyboard. Last, so its
             // toasts stay out of the screenshots.
             await motionChecks(app)
+            // iPad: Home, the Library, and a transcript in landscape, last so the rest of the tour stays in portrait.
+            if UIDevice.current.userInterfaceIdiom == .pad { await padLandscapeTour(app) }
             write("done")
             Log.note("UITEST phone tour done")
         }
@@ -2393,6 +2395,36 @@ enum PhoneUITest {
 
     private static func youCheck(_ name: String, _ ok: Bool) {
         Log.note("UITEST \(ok ? "PASS" : "FAIL") you: \(name)")
+    }
+
+    /// iPad only: turns the window to landscape, shows Home, the Library, and a transcript, and turns it back.
+    private static func padLandscapeTour(_ app: PhoneState) async {
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
+        func turn(_ mask: UIInterfaceOrientationMask) async {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { error in
+                Log.note("UITEST pad landscape: couldn't turn the window (\(error.localizedDescription))")
+            }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+        }
+        await turn(.landscapeRight)
+        let size = scene.windows.first?.bounds.size ?? .zero
+        Log.note("UITEST \(size.width > size.height ? "PASS" : "FAIL") pad landscape: the window turns to landscape (\(Int(size.width)) x \(Int(size.height)))")
+        app.tab = .home
+        await show("L01-home")
+        app.tab = .library
+        app.libraryFilterRequest = "all"
+        await show("L04-library")
+        if let rich = app.store.live.first(where: { $0.title == "Lapp Wagons catalog call" }) {
+            app.libraryPath.append(rich.id)
+            await show("L05-transcript")
+            app.libraryPath = NavigationPath()
+            try? await Task.sleep(nanoseconds: 500_000_000)
+        }
+        app.tab = .home
+        app.showRecorder = true
+        await show("L02-record")
+        app.showRecorder = false
+        await turn(.portrait)
     }
 
     private static func show(_ name: String) async {

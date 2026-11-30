@@ -23,6 +23,8 @@ struct HomeScreen: View {
     @ObservedObject private var layouts = HomeLayoutStore.shared
     /// Edit Home, as a sheet from the button at the end of Home.
     @State private var editingHome = false
+    /// The page is wide enough for two sections side by side (an iPad in landscape).
+    @State private var wide = false
     /// The Record card's chip at rest ("Ready · AirPods Pro"), named again on every route change.
     @State private var readyText = RecordingRoute.readyText()
     /// The press on Record (RecordTray.swift): just touched, or held with the Record as tray open.
@@ -55,15 +57,34 @@ struct HomeScreen: View {
                 // Your Mac waiting for a call you set up from here (PhoneCallRelay.swift).
                 PhoneCallWaitCard(top: 14)
                 // Only the shown sections, each keeping its identity (its section) when the layout changes.
-                ForEach(Array(drawn.enumerated()), id: \.element.section) { i, item in
-                    section(item, tiles: layout.tiles)
-                        .padding(.top, HomeSpacing.top(item, after: i > 0 ? drawn[i - 1] : nil))
-                        .homeProbe(item)
+                // On a wide screen (an iPad in landscape), neighbors that can share a band sit side by side, as on the
+                // Mac (`HomeRows`); otherwise one section per band.
+                let rows = HomeRows.rows(drawn, wide: wide)
+                ForEach(Array(rows.enumerated()), id: \.element.id) { r, row in
+                    let previous = r > 0 ? rows[r - 1].items.last : nil
+                    if row.items.count == 1, let item = row.items.first {
+                        section(item, tiles: layout.tiles)
+                            .padding(.top, HomeSpacing.top(item, after: previous))
+                            .homeProbe(item)
+                    } else {
+                        HStack(alignment: .top, spacing: HomeSpacing.pairGap) {
+                            ForEach(row.items, id: \.section) { item in
+                                section(item, tiles: layout.tiles)
+                                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                                    .homeProbe(item)
+                            }
+                        }
+                        .padding(.top, HomeSpacing.top(row.items[0], after: previous))
+                    }
                 }
                 EditHomeButton { editingHome = true }.padding(.top, 28)
             }
             .padding(.horizontal, 20).padding(.bottom, 32)
+            // An iPad's page doesn't stretch past a readable width.
+            .frame(maxWidth: HomeSpacing.maxPageWidth)
+            .frame(maxWidth: .infinity)
         }
+        .onGeometryChange(for: Bool.self) { HomeSpacing.pairs(width: $0.size.width) } action: { wide = $0 }
         .background(Refined.paper.ignoresSafeArea())
         .navigationTitle("")
         .toolbar(.hidden, for: .navigationBar)

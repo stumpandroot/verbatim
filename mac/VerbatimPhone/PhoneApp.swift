@@ -12,6 +12,7 @@ struct VerbatimPhoneApp: App {
     /// The iCloud container lookup starts on a background thread before the Store loads (Cloud.prefetchContainer).
     /// First, iCloud sync gets an explicit setting: off for a new install, unchanged for everyone else.
     init() {
+        RecordingInputRules.onPad = UIDevice.current.userInterfaceIdiom == .pad
         Cloud.settleSyncDefault()
         Cloud.prefetchContainer()
         // The self-test's big library goes in before the Store loads, so launch is timed with it (LibraryLoading.swift).

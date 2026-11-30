@@ -14,6 +14,13 @@ enum HomeSpacing {
         return item.headed ? 22 : 14
     }
 
+    /// Two sections share a band from this page width: an iPad in landscape, never an iPhone or an iPad in portrait.
+    static func pairs(width: CGFloat) -> Bool { width >= 960 }
+    /// The gap between two sections in a band.
+    static let pairGap: CGFloat = 18
+    /// Home's widest page on an iPad.
+    static let maxPageWidth: CGFloat = 1180
+
     /// The sections Home draws: the layout's shown ones. Record's accessory steps aside on Home
     /// while the Record card is drawn (`hidesRecordChrome`).
     static func drawn(_ layout: HomeLayout) -> [HomeLayout.Item] { layout.shown }
