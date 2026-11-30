@@ -2397,18 +2397,17 @@ enum PhoneUITest {
         Log.note("UITEST \(ok ? "PASS" : "FAIL") you: \(name)")
     }
 
-    /// iPad only: turns the window to landscape, shows Home, the Library, and a transcript, and turns it back.
+    /// iPad only: Home, the Library, a transcript, and the recorder at a landscape size. iPadOS doesn't let an app turn
+    /// its own window (and the CI runner can't turn the simulator), so the tour gives the key window a landscape frame
+    /// for these shots and puts it back. The layout is the landscape one; the safe areas stay portrait's.
     private static func padLandscapeTour(_ app: PhoneState) async {
-        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
-        func turn(_ mask: UIInterfaceOrientationMask) async {
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { error in
-                Log.note("UITEST pad landscape: couldn't turn the window (\(error.localizedDescription))")
-            }
-            try? await Task.sleep(nanoseconds: 2_000_000_000)
-        }
-        await turn(.landscapeRight)
-        let size = scene.windows.first?.bounds.size ?? .zero
-        Log.note("UITEST \(size.width > size.height ? "PASS" : "FAIL") pad landscape: the window turns to landscape (\(Int(size.width)) x \(Int(size.height)))")
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        guard let w = windows.first(where: \.isKeyWindow) ?? windows.first else { return }
+        let portrait = w.frame
+        w.frame = CGRect(x: 0, y: 0, width: max(portrait.width, portrait.height), height: min(portrait.width, portrait.height))
+        w.layoutIfNeeded()
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        Log.note("UITEST \(w.bounds.width > w.bounds.height ? "PASS" : "FAIL") pad landscape: the window takes a landscape size (\(Int(w.bounds.width)) x \(Int(w.bounds.height)))")
         app.tab = .home
         await show("L01-home")
         app.tab = .library
@@ -2424,7 +2423,9 @@ enum PhoneUITest {
         app.showRecorder = true
         await show("L02-record")
         app.showRecorder = false
-        await turn(.portrait)
+        try? await Task.sleep(nanoseconds: 600_000_000)
+        w.frame = portrait
+        w.layoutIfNeeded()
     }
 
     private static func show(_ name: String) async {

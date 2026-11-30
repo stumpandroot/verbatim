@@ -366,8 +366,8 @@ enum RecordingInputChecks {
               RecordingInput.Kind.allCases.filter { $0 != .bluetooth }.allSatisfy { k in
                   !call(k, hfp: true, 16_000, asked: true, enabled: false) && !call(k, hfp: false, 8_000, asked: false, enabled: nil) })
         let notices = [R.callModeNotice(phone: true), R.callModeNotice(phone: false)]
-        check("call mode: the notice is two plain sentences, with the iPhone's own name for its microphone",
-              notices[0] == "This headset is in call mode, so words may be less accurate. The iPhone microphone or a wired mic records better."
+        check("call mode: the notice is two plain sentences, with the device's own name for its microphone",
+              notices[0] == "This headset is in call mode, so words may be less accurate. The \(R.builtInName) or a wired mic records better."
               && notices[1] == "This headset is in call mode, so words may be less accurate. The built-in mic or a wired mic records better."
               && notices.allSatisfy { !$0.contains("!") && !$0.contains("\u{2014}") })
         check("call mode: the route is checked after the first seconds, when AirPods have had time to come up", R.callModeCheck > R.startWindow)
