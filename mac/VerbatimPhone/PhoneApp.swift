@@ -39,6 +39,22 @@ struct VerbatimPhoneApp: App {
 /// underneath. Record sits in the tab bar's bottom accessory on every tab but Home's own screen while its Record card
 /// is there, and the recording rides in it once minimized (RecordAccessory.swift); the recorder is a sheet
 /// (RecorderSheet.swift).
+/// On iPad (a VERBOSE_IPAD build, iPadOS 18 and later), the tabs are the system's adaptable tab bar: a bar across the
+/// top that opens into a sidebar. iPhone keeps its tab bar.
+private struct PadTabStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), UIDevice.current.userInterfaceIdiom == .pad {
+            content.tabViewStyle(.sidebarAdaptable)
+        } else {
+            content
+        }
+    }
+}
+
+private extension View {
+    func padTabStyle() -> some View { modifier(PadTabStyle()) }
+}
+
 struct PhoneRoot: View {
     @Environment(PhoneState.self) var app
     /// Watched directly (PhoneState doesn't pass its changes on): a recording keeps Record's accessory on
@@ -72,6 +88,7 @@ struct PhoneRoot: View {
         // Record in the tab bar's bottom accessory, and a tab bar that shrinks on scroll down (iOS 26;
         // RecordAccessory.swift). With nothing recording, off while you read a transcript and on Home's own screen
         // while its Record card is there; while a recording exists, on every screen (`RecordChromeRule`).
+        .padTabStyle()
         .recordTabChrome(hidden: HomeSpacing.hidesRecordChrome(app, tab: app.tab, layout: layouts.layout))
         // The selected tab, and the chrome's buttons, take the accent (DESIGN.md §13). iPhone switches keep the
         // system's green (`refinedSwitchTint()`).
