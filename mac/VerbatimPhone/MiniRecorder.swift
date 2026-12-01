@@ -282,7 +282,7 @@ extension PhoneState {
         // An iPad's bar is its way between pages (a sidebar, or the bar across the top), and its wide Library always
         // has a recording open beside the list, so the bar stays.
         if RecordingInputRules.onPad { return .visible }
-        RecordChromeRule.readingHidesTabBar(recording: recordingActive, systemAccessory: RecordPlacement.systemAccessory)
+        return RecordChromeRule.readingHidesTabBar(recording: recordingActive, systemAccessory: RecordPlacement.systemAccessory)
             ? .hidden : .visible
     }
 
