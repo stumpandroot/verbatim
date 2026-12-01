@@ -772,7 +772,7 @@ enum HomeColumns {
 
 /// The Library on a wide iPad page: the list keeps a fixed column on the left and the chosen recording opens beside it.
 /// On a narrower page (an 11-inch iPad in portrait, every iPhone), a recording opens over the list as before.
-enum LibraryColumns {
+enum PadLibraryColumns {
     static let minWidth: Double = 860
     static let listWidth: Double = 380
     static func splits(width: Double) -> Bool { width >= minWidth }

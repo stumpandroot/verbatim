@@ -57,7 +57,7 @@ private extension View {
     func padTabStyle() -> some View { modifier(PadTabStyle()) }
 }
 
-/// An iPad's Library on a wide page (`LibraryColumns`): the list in a fixed column, and the chosen recording beside it in
+/// An iPad's Library on a wide page (`PadLibraryColumns`): the list in a fixed column, and the chosen recording beside it in
 /// its own stack, so its Share and More sit over the recording. With nothing chosen, the newest recording shows. On a
 /// narrower page, only the list's stack, as on iPhone.
 private struct LibrarySplit<List: View>: View {
@@ -73,7 +73,7 @@ private struct LibrarySplit<List: View>: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            list().frame(width: wide ? CGFloat(LibraryColumns.listWidth) : nil)
+            list().frame(width: wide ? CGFloat(PadLibraryColumns.listWidth) : nil)
             if wide {
                 Rectangle().fill(Refined.separator).frame(width: 1).ignoresSafeArea()
                 NavigationStack {
@@ -89,7 +89,7 @@ private struct LibrarySplit<List: View>: View {
                 }
             }
         }
-        .onGeometryChange(for: Bool.self) { LibraryColumns.splits(width: Double($0.size.width)) } action: { wide = $0; app.librarySplit = $0 }
+        .onGeometryChange(for: Bool.self) { PadLibraryColumns.splits(width: Double($0.size.width)) } action: { wide = $0; app.librarySplit = $0 }
         .onDisappear { app.librarySplit = false }
     }
 }

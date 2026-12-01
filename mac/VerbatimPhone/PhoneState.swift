@@ -22,7 +22,7 @@ final class PhoneState {
     /// Each tab keeps its own navigation stack.
     var homePath = NavigationPath()
     var libraryPath = NavigationPath()
-    /// An iPad's wide Library (`LibraryColumns`): whether the two columns are showing, and the recording in the right one.
+    /// An iPad's wide Library (`PadLibraryColumns`): whether the two columns are showing, and the recording in the right one.
     var librarySplit = false
     var libraryDetail: UUID? = nil
     var thoughtsPath = NavigationPath()
