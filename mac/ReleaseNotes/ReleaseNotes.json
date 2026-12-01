@@ -21,6 +21,26 @@
           "icon": "library",
           "text": "The Library's filter row has a Dictations chip. Click a dictation to copy it.",
           "detail": "Dictations list by day, newest first. Copy turns into Copied when the words are on the clipboard."
+        },
+        {
+          "platforms": [
+            "mac",
+            "iphone"
+          ],
+          "head": "This fall's new names",
+          "icon": "words",
+          "text": "Built-in vocabulary spells this fall's names, like GPT-6.2 Astra and Gemini 4 Neon.",
+          "detail": "Also iPhone 18 Pro, Claude Fable 5.2, Claude Mythos 5.2, Apple Watch Ultra 4, and the LUMIX SHX1. “grok 4” now becomes “Grok 4” instead of losing its number."
+        },
+        {
+          "platforms": [
+            "mac",
+            "iphone"
+          ],
+          "head": "New drug names",
+          "icon": "words",
+          "text": "Medical specialty words spell drug brands the FDA approved in November.",
+          "detail": "Such as Wilserdly and Sunharbo. Medical starts off; turn it on in Settings › Dictation › Specialty words."
         }
       ]
     },

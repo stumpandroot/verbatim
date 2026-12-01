@@ -1,0 +1,290 @@
+{
+ "area": "new-names",
+ "month": "2026-12",
+ "candidates": [
+  {
+   "term": "GPT-6.2",
+   "category": "AI",
+   "heard": [
+    "gpt 6.2",
+    "gpt 6 point 2",
+    "gpt six point two"
+   ],
+   "confidence": "medium",
+   "why": "GPT-6.2 Astra and GPT-6.2 Sol (November 17, 2026); GPT-6.2 in ChatGPT from November 23. Same shape as GPT-6.1. openai.com refused a direct fetch, so the spelling rests on the openai.com URL and the GPT-6 pattern Anthropic's own page writes (\"GPT-6 Astra\").",
+   "sources": [
+    "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+    "https://www.digitalapplied.com/blog/ai-model-releases-november-2026-tracker",
+    "https://tecadmin.net/november-2026-ai-model-releases/"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "GPT-6.2 Astra",
+   "category": "AI",
+   "heard": [
+    "gpt 6.2 astra",
+    "gpt 6 point 2 astra",
+    "gpt six point two astra"
+   ],
+   "confidence": "medium",
+   "why": "OpenAI's frontier model, November 17, 2026. Every form starts with 'gpt'. Without it, 'astra' stays lowercase after GPT-6.2.",
+   "sources": [
+    "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+    "https://www.digitalapplied.com/blog/ai-model-releases-november-2026-tracker",
+    "https://tecadmin.net/november-2026-ai-model-releases/"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "GPT-6.2 Sol",
+   "category": "AI",
+   "heard": [
+    "gpt 6.2 sol",
+    "gpt 6 point 2 sol",
+    "gpt six point two sol"
+   ],
+   "confidence": "medium",
+   "why": "Released with GPT-6.2 Astra, November 17, 2026. Every form starts with 'gpt'.",
+   "sources": [
+    "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+    "https://www.digitalapplied.com/blog/ai-model-releases-november-2026-tracker",
+    "https://tecadmin.net/november-2026-ai-model-releases/"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Gemini 4 Neon",
+   "category": "AI",
+   "heard": [
+    "gemini 4 neon"
+   ],
+   "confidence": "medium",
+   "why": "Google, November 18, 2026; blog.google title 'Introducing Gemini 4 Neon'. Spelled-out 'gemini four neon' left out: 'a Gemini four neon signs' is plausible without a comma.",
+   "sources": [
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+    "https://9to5google.com/2026/11/18/gemini-4-neon/"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Gemini 4 Hydrogen",
+   "category": "AI",
+   "heard": [
+    "gemini 4 hydrogen"
+   ],
+   "confidence": "medium",
+   "why": "Google, November 12, 2026; blog.google 'Gemini 4 Hydrogen: everyday coding and agentic workflows for developers'. Spelled-out form left out ('four hydrogen atoms').",
+   "sources": [
+    "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-hydrogen/",
+    "https://9to5google.com/2026/11/12/gemini-4-hydrogen/"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Gemini 4 Carbon",
+   "category": "AI",
+   "heard": [
+    "gemini 4 carbon"
+   ],
+   "confidence": "medium",
+   "why": "Google, generally available November 10, 2026. Named on both blog.google posts above. Spelled-out form left out ('four carbon copies').",
+   "sources": [
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+    "https://blog.google/innovation-and-ai/technology/developers-tools/build-with-gemini-4-hydrogen/"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Claude Fable 5.2",
+   "category": "AI",
+   "heard": [
+    "claude fable 5 point 2",
+    "claude fable five point two",
+    "claud fable 5.2"
+   ],
+   "confidence": "medium",
+   "why": "Anthropic, November 9, 2026, 'Introducing Claude Fable 5.2 and Claude Mythos 5.2'. 'claude fable 5.2' already comes out right through the Claude Fable term; these are the spoken-number forms.",
+   "sources": [
+    "https://www.anthropic.com/news/claude-fable-and-mythos-5-2"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Claude Mythos 5.2",
+   "category": "AI",
+   "heard": [
+    "claude mythos 5 point 2",
+    "claude mythos five point two",
+    "claud mythos 5.2"
+   ],
+   "confidence": "medium",
+   "why": "Same release as Claude Fable 5.2.",
+   "sources": [
+    "https://www.anthropic.com/news/claude-fable-and-mythos-5-2"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "LUMIX SHX1",
+   "category": "Film and video",
+   "heard": [
+    "lumix shx1",
+    "lumix shx 1",
+    "lumix s h x 1",
+    "lumix shx one",
+    "lumix s h x one"
+   ],
+   "confidence": "medium",
+   "why": "Panasonic's first compact cinema camera, November 17, 2026. Panasonic writes 'LUMIX SHX1' (model AU-SHX1). Every form starts with 'lumix'.",
+   "sources": [
+    "https://news.panasonic.com/global/press/en261117-1",
+    "https://www.cined.com/panasonic-lumix-shx1-global-rollout-europe-from-december-2026-us-and-japan-from-january-2027/"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Ekitna",
+   "category": "Medical",
+   "heard": [
+    "ekitna"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (bezuclastinib), November 24, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Welgemda",
+   "category": "Medical",
+   "heard": [
+    "welgemda"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (ribitol), November 23, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Livsayis",
+   "category": "Medical",
+   "heard": [
+    "livsayis"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (cemdisiran), November 18, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Infilbray",
+   "category": "Medical",
+   "heard": [
+    "infilbray"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (venglustat), November 18, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Lembaz",
+   "category": "Medical",
+   "heard": [
+    "lembaz"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (adrabetadex), November 17, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Nelkarmi",
+   "category": "Medical",
+   "heard": [
+    "nelkarmi"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (neladalkib), November 17, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Wilserdly",
+   "category": "Medical",
+   "heard": [
+    "wilserdly"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (giredestrant), November 16, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Klygefa",
+   "category": "Medical",
+   "heard": [
+    "klygefa"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (gefurulimab-gaks), November 13, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Pimjetmi",
+   "category": "Medical",
+   "heard": [
+    "pimjetmi"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (pimicotinib), November 13, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Sunharbo",
+   "category": "Medical",
+   "heard": [
+    "sunharbo"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (asundexian), November 9, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  },
+  {
+   "term": "Hibsago",
+   "category": "Medical",
+   "heard": [
+    "hibsago"
+   ],
+   "confidence": "low",
+   "why": "FDA novel drug approval (bepirovirsen), October 20, 2026. Casing only: the heard form is the brand itself in lowercase, so it can't turn one drug into another. Medical field, off by default.",
+   "sources": [
+    "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026"
+   ],
+   "risk": "none"
+  }
+ ]
+}

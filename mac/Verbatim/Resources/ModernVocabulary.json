@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "about": "Built-in modern vocabulary. heard: replaced in any case. exact: replaced only when written exactly so. context: replaced only next to a context word or capitalized mid-sentence. after: extra context words for this term. boost: false keeps a term out of recognition boosting.",
  "terms": [
   {
@@ -179,6 +179,23 @@
    ],
    "context": [
     "cloud code"
+   ]
+  },
+  {
+   "term": "Claude Fable",
+   "category": "AI",
+   "heard": [
+    "claude fable",
+    "claud fable"
+   ]
+  },
+  {
+   "term": "Claude Fable 5.2",
+   "category": "AI",
+   "heard": [
+    "claude fable 5 point 2",
+    "claude fable five point two",
+    "claud fable 5.2"
    ]
   },
   {
@@ -686,6 +703,22 @@
    ]
   },
   {
+   "term": "Apple Watch Series 12",
+   "category": "Devices",
+   "heard": [
+    "apple watch series 12",
+    "apple watch series twelve"
+   ]
+  },
+  {
+   "term": "Apple Watch Ultra 4",
+   "category": "Devices",
+   "heard": [
+    "apple watch ultra 4",
+    "apple watch ultra four"
+   ]
+  },
+  {
    "term": "Apple Pencil",
    "category": "Devices",
    "heard": [
@@ -1142,6 +1175,61 @@
     "gpt five",
     "g p t 5",
     "gpt-five"
+   ]
+  },
+  {
+   "term": "GPT-6",
+   "category": "AI",
+   "heard": [
+    "gpt 6",
+    "gpt six",
+    "g p t 6",
+    "gpt-six"
+   ]
+  },
+  {
+   "term": "GPT-6.1",
+   "category": "AI",
+   "heard": [
+    "gpt 6.1",
+    "gpt 6 point 1",
+    "gpt six point one"
+   ]
+  },
+  {
+   "term": "GPT-6.1 Terra",
+   "category": "AI",
+   "heard": [
+    "gpt 6.1 terra",
+    "gpt 6 point 1 terra",
+    "gpt six point one terra"
+   ]
+  },
+  {
+   "term": "GPT-6.2",
+   "category": "AI",
+   "heard": [
+    "gpt 6.2",
+    "gpt 6 point 2",
+    "gpt six point two"
+   ]
+  },
+  {
+   "term": "GPT-6.2 Astra",
+   "category": "AI",
+   "heard": [
+    "gpt 6.2 astra",
+    "gpt 6 point 2 astra",
+    "gpt six point two astra"
+   ]
+  },
+  {
+   "term": "GPT-6.2 Sol",
+   "category": "AI",
+   "heard": [
+    "gpt 6.2 sol",
+    "gpt 6 point 2 sol",
+    "gpt six point two sol"
    ]
   },
   {
@@ -5114,9 +5202,21 @@
    "category": "AI",
    "heard": [
     "grok ai",
-    "grok 3",
-    "grok 4",
     "grock ai"
+   ]
+  },
+  {
+   "term": "Grok 3",
+   "category": "AI",
+   "heard": [
+    "grok 3"
+   ]
+  },
+  {
+   "term": "Grok 4",
+   "category": "AI",
+   "heard": [
+    "grok 4"
    ]
   },
   {
@@ -5156,6 +5256,23 @@
    "heard": [
     "claude haiku",
     "claud haiku"
+   ]
+  },
+  {
+   "term": "Claude Mythos",
+   "category": "AI",
+   "heard": [
+    "claude mythos",
+    "claud mythos"
+   ]
+  },
+  {
+   "term": "Claude Mythos 5.2",
+   "category": "AI",
+   "heard": [
+    "claude mythos 5 point 2",
+    "claude mythos five point two",
+    "claud mythos 5.2"
    ]
   },
   {
@@ -5460,6 +5577,42 @@
     "gemini cli",
     "gemini c l i",
     "gemini c.l.i."
+   ]
+  },
+  {
+   "term": "Gemini 4",
+   "category": "AI",
+   "heard": [
+    "gemini 4"
+   ]
+  },
+  {
+   "term": "Gemini 4 Argon",
+   "category": "AI",
+   "heard": [
+    "gemini 4 argon",
+    "gemini four argon"
+   ]
+  },
+  {
+   "term": "Gemini 4 Neon",
+   "category": "AI",
+   "heard": [
+    "gemini 4 neon"
+   ]
+  },
+  {
+   "term": "Gemini 4 Hydrogen",
+   "category": "AI",
+   "heard": [
+    "gemini 4 hydrogen"
+   ]
+  },
+  {
+   "term": "Gemini 4 Carbon",
+   "category": "AI",
+   "heard": [
+    "gemini 4 carbon"
    ]
   },
   {
@@ -6145,6 +6298,24 @@
    "heard": [
     "iphone air",
     "i phone air"
+   ]
+  },
+  {
+   "term": "iPhone 18 Pro",
+   "category": "Devices",
+   "heard": [
+    "iphone 18 pro",
+    "i phone 18 pro",
+    "iphone eighteen pro"
+   ]
+  },
+  {
+   "term": "iPhone 18 Pro Max",
+   "category": "Devices",
+   "heard": [
+    "iphone 18 pro max",
+    "i phone 18 pro max",
+    "iphone eighteen pro max"
    ]
   },
   {
@@ -7540,6 +7711,17 @@
    ]
   },
   {
+   "term": "LUMIX SHX1",
+   "category": "Film and video",
+   "heard": [
+    "lumix shx1",
+    "lumix shx 1",
+    "lumix s h x 1",
+    "lumix shx one",
+    "lumix s h x one"
+   ]
+  },
+  {
    "term": "HIPAA",
    "category": "General",
    "heard": [
@@ -7569,6 +7751,14 @@
    "category": "General",
    "heard": [
     "bonafide"
+   ]
+  },
+  {
+   "term": "Rickroll",
+   "category": "General",
+   "heard": [
+    "rickroll",
+    "rick-roll"
    ]
   },
   {
@@ -8942,6 +9132,83 @@
    "category": "Medical",
    "heard": [
     "n p o"
+   ]
+  },
+  {
+   "term": "Ekitna",
+   "category": "Medical",
+   "heard": [
+    "ekitna"
+   ]
+  },
+  {
+   "term": "Welgemda",
+   "category": "Medical",
+   "heard": [
+    "welgemda"
+   ]
+  },
+  {
+   "term": "Livsayis",
+   "category": "Medical",
+   "heard": [
+    "livsayis"
+   ]
+  },
+  {
+   "term": "Infilbray",
+   "category": "Medical",
+   "heard": [
+    "infilbray"
+   ]
+  },
+  {
+   "term": "Lembaz",
+   "category": "Medical",
+   "heard": [
+    "lembaz"
+   ]
+  },
+  {
+   "term": "Nelkarmi",
+   "category": "Medical",
+   "heard": [
+    "nelkarmi"
+   ]
+  },
+  {
+   "term": "Wilserdly",
+   "category": "Medical",
+   "heard": [
+    "wilserdly"
+   ]
+  },
+  {
+   "term": "Klygefa",
+   "category": "Medical",
+   "heard": [
+    "klygefa"
+   ]
+  },
+  {
+   "term": "Pimjetmi",
+   "category": "Medical",
+   "heard": [
+    "pimjetmi"
+   ]
+  },
+  {
+   "term": "Sunharbo",
+   "category": "Medical",
+   "heard": [
+    "sunharbo"
+   ]
+  },
+  {
+   "term": "Hibsago",
+   "category": "Medical",
+   "heard": [
+    "hibsago"
    ]
   },
   {
