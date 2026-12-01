@@ -651,7 +651,9 @@ let padSplit = HomeColumns.split(padShown, width: 885)
 check("iPad wide: the Record card and the tiles run across the top", padSplit?.top.map(\.section) == [.record, .tiles])
 check("iPad wide: Recent recordings on the left; This week and Recent dictations on the right",
       padSplit?.main.map(\.section) == [.recent] && padSplit?.side.map(\.section) == [.week, .dictations])
-check("iPad wide: This week is its card in the side column", padSplit?.side.first?.size == .large && padShown.first { $0.section == .week }?.size == .compact)
+let padWeekSet: HomeCardSize? = padShown.first(where: { $0.section == .week })?.size
+let padWeekDrawn: HomeCardSize? = padSplit?.side.first?.size
+check("iPad wide: This week is its card in the side column", padWeekDrawn == .large && padWeekSet == .compact)
 check("iPad: an 11-inch portrait page stays one column", HomeColumns.split(padShown, width: 834) == nil)
 check("iPad: an iPhone's page stays one column", HomeColumns.split(padShown, width: 402) == nil)
 var padNoSide = HomeLayout.defaults(.phone)
@@ -664,7 +666,9 @@ var padMoved = HomeLayout.defaults(.phone)
 padMoved.setVisible(.record, false)
 let movedSplit = HomeColumns.split(padMoved.shown, width: 1210)
 check("iPad wide: the tiles alone still lead", movedSplit?.top.map(\.section) == [.tiles])
-check("iPad wide: every shown section is drawn once", padSplit.map { ($0.top + $0.main + $0.side).map(\.section).sorted { $0.rawValue < $1.rawValue } } == padShown.map(\.section).sorted { $0.rawValue < $1.rawValue })
+let padDrawn: [String] = ((padSplit?.top ?? []) + (padSplit?.main ?? []) + (padSplit?.side ?? [])).map { $0.section.rawValue }.sorted()
+let padAll: [String] = padShown.map { $0.section.rawValue }.sorted()
+check("iPad wide: every shown section is drawn once", padDrawn == padAll)
 
 print("\n\(passed) passed, \(failed) failed")
 exit(failed == 0 ? 0 : 1)

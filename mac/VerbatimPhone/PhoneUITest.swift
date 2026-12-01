@@ -1947,18 +1947,21 @@ enum PhoneUITest {
             else { check("\(name) (\(shown.joined(separator: ", ")))", shown == want.map(\.title)) }
         }
         func settle() async { try? await Task.sleep(nanoseconds: 900_000_000) }
+        /// The device's default bar: Home, Library, Thoughts on iPhone; an iPad adds Dictations and Projects.
+        let base = PhoneTabBar.default.tabs
         app.appearance = "light"
         app.homePath = NavigationPath()
         if checks {
             if let fresh = UserDefaults(suiteName: "uitest.tabbar.\(UUID().uuidString)") {
-                check("a fresh install's bar is Home, Library, Thoughts",
-                      PhoneTabBarStore(defaults: fresh, persist: true).bar.tabs == [.home, .library, .thoughts])
+                // An iPad's bar opens into a sidebar and starts with more pages (`PhoneTabBar.defaultMiddle`).
+                check("a fresh install's bar is the device's default (Home, Library, Thoughts on iPhone)",
+                      PhoneTabBarStore(defaults: fresh, persist: true).bar.tabs == base)
                 fresh.set(["library", "moments"], forKey: PhoneTabBar.key)
                 check("a stored Moments tab becomes Thoughts (Moments left the bar)",
                       PhoneTabBarStore(defaults: fresh, persist: true).bar.tabs == [.home, .library, .thoughts])
             }
             check("the self-test starts from the default bar", app.tabBar == .default)
-            titles([.home, .library, .thoughts], "the default bar")
+            titles(base, "the default bar")
             check("Settings isn't in the tab bar (it's a sheet from Home)", !tabBarTitles().contains("Settings"))
         }
         app.tab = .home
@@ -1972,11 +1975,10 @@ enum PhoneUITest {
         await settle()
         await show("p09q-settings-tab-bar-thoughts-journal\(suffix)")
         if checks {
-            check("Journal added: Home, Library, Thoughts, Journal",
-                  app.tabBar.tabs == [.home, .library, .thoughts, .journal])
+            check("Journal added at the end of the bar", app.tabBar.tabs == base + [.journal])
             check("the picker's preview shows the new bar", TabBarPreview.shown == app.tabBar.tabs)
             check("Settings stays on screen while you change the bar", app.showSettings && TabBarSettingsScreen.visible)
-            titles([.home, .library, .thoughts, .journal], "the system tab bar follows")
+            titles(base + [.journal], "the system tab bar follows")
         }
         SettingsPage.open("root")
         try? await Task.sleep(nanoseconds: 800_000_000)
@@ -2003,10 +2005,11 @@ enum PhoneUITest {
             app.openThoughtPage()
             await settle()
             check("today's page from a widget opens the Thoughts tab", app.tab == .thoughts && app.thoughtsPath.isEmpty && DayPageScreen.shown?.day == app.todayPage)
-            app.setTabBar(PhoneTabBar.move(app.tabBar.middle, fromOffsets: IndexSet(integer: 2), toOffset: 0))
+            app.setTabBar(PhoneTabBar.move(app.tabBar.middle, fromOffsets: IndexSet(integer: app.tabBar.middle.count - 1), toOffset: 0))
             await settle()
-            check("drag to reorder: Home, Journal, Library, Thoughts", app.tabBar.tabs == [.home, .journal, .library, .thoughts])
-            titles([.home, .journal, .library, .thoughts], "the system tab bar follows the new order")
+            let reordered: [PhoneTab] = [.home, .journal] + base.dropFirst()
+            check("drag to reorder: Journal moves to just after Home", app.tabBar.tabs == reordered)
+            titles(reordered, "the system tab bar follows the new order")
             app.tab = .journal
             await settle()
             app.setTabBar([.library, .thoughts])
@@ -2060,7 +2063,7 @@ enum PhoneUITest {
         await settle()
         if checks {
             check("back to the default bar", app.tabBar == .default && app.tab == .home)
-            titles([.home, .library, .thoughts], "the default bar comes back")
+            titles(base, "the default bar comes back")
         }
     }
 
