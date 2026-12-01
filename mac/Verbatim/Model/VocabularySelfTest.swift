@@ -63,6 +63,17 @@ enum VocabularySelfTest {
               && same("We walked down Hosier Lane.") && same("The pro bonus account pays out in March."))
         check("vocabulary: look-alike names change next to their context words", fixes("We drove to Pittsburg PA.", "We drove to Pittsburgh PA.")
               && fixes("Send it to my Kofi page.", "Send it to my Ko-fi page."))
+        // Word patch 3 (version 4): fall 2026 names, Grok keeps its version number, and November's new drug brands.
+        check("vocabulary: patch 3 is in the list", BuiltInVocabulary.terms.count >= 960
+              && BuiltInVocabulary.terms.contains { $0.term == "GPT-6.2 Astra" } && BuiltInVocabulary.terms.contains { $0.term == "Wilserdly" })
+        check("vocabulary: fall 2026 names", fixes("Try gpt 6.2 astra, then gemini 4 neon.", "Try GPT-6.2 Astra, then Gemini 4 Neon.")
+              && fixes("Ask claude mythos five point two on my iphone 18 pro max.", "Ask Claude Mythos 5.2 on my iPhone 18 Pro Max.")
+              && fixes("Compare grok 3 and grok 4.", "Compare Grok 3 and Grok 4.")
+              && fixes("Shoot it on the lumix s h x 1.", "Shoot it on the LUMIX SHX1."))
+        check("vocabulary: patch 3 look-alikes stay", same("Claude read the kids a fable about a fox.")
+              && same("She's a Gemini four neon signs hang in her room.") && same("Neon signs and hydrogen fuel cells both need carbon."))
+        check("vocabulary: new drug brands need the medical field", fixes("She started wilserdly in May.", "She started Wilserdly in May.")
+              && BuiltInVocabulary.fix("She started wilserdly in May.", rules: defaultRules) == "She started wilserdly in May.")
 
         // Everyday fixes: every example in the file becomes its fix, every "keep" stays, and a few more.
         let everyday = EverydayFixes.fixes

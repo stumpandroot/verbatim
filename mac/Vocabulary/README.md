@@ -127,3 +127,4 @@ Where to look each month:
 |---|---|---|
 | 1 (October 2026) | Version 2, 824 terms | New names, names and places, film and video, business, four general terms (HIPAA, COVID-19, per se, bona fide), and 72 everyday fixes. The research is in `research/2026-10/`. |
 | 2 (November 2026) | Version 3, 936 terms | Specialty fields with a switch each: 43 medical, 33 legal, and 36 Bible and faith terms (off by default), and `strict` context forms. From `research/2026-10/specialty.json`. |
+| 3 (December 2026) | Version 4, 970 terms | Fall 2026 AI and Apple names (GPT-6.2, Gemini 4 Neon, Claude Fable 5.2, iPhone 18 Pro), Grok 3 and Grok 4 as their own terms, the LUMIX SHX1, and 11 drug brands the FDA approved in November (Medical). Carries the unmerged November research. The research is in `research/2026-11/` and `research/2026-12/`. |
