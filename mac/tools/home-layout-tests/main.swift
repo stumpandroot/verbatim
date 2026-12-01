@@ -637,5 +637,34 @@ check("Mac migration: never again, so hiding it afterward sticks", !HomeDictatio
       && dMac.data(forKey: HomeLayout.key).flatMap { HomeLayout.decode($0, .mac) }?.isVisible(.dictations) == false)
 for name in [dSuite, dSuite + ".hid", dSuite + ".fresh", dSuite + ".mac"] { UserDefaults(suiteName: name)?.removePersistentDomain(forName: name) }
 
+// An iPad's bar (it opens into a sidebar): room for every pickable tab, and it starts with the pages.
+PhoneTabBar.onPad = true
+check("iPad bar: starts with Library, Thoughts, Dictations, and Projects after Home",
+      PhoneTabBar.default.tabs == [.home, .library, .thoughts, .dictations, .projects])
+check("iPad bar: room for every pickable tab", PhoneTabBar(middle: PhoneTab.pickable).middle == PhoneTab.pickable)
+PhoneTabBar.onPad = false
+check("iPhone bar: unchanged by the iPad's rules", PhoneTabBar.default.tabs == [.home, .library, .thoughts] && PhoneTabBar.maxMiddle == 4)
+
+// Two columns on a wide iPad page (HomeColumns).
+let padShown = HomeLayout.defaults(.phone).shown
+let padSplit = HomeColumns.split(padShown, width: 885)
+check("iPad wide: the Record card and the tiles run across the top", padSplit?.top.map(\.section) == [.record, .tiles])
+check("iPad wide: Recent recordings on the left; This week and Recent dictations on the right",
+      padSplit?.main.map(\.section) == [.recent] && padSplit?.side.map(\.section) == [.week, .dictations])
+check("iPad wide: This week is its card in the side column", padSplit?.side.first?.size == .large && padShown.first { $0.section == .week }?.size == .compact)
+check("iPad: an 11-inch portrait page stays one column", HomeColumns.split(padShown, width: 834) == nil)
+check("iPad: an iPhone's page stays one column", HomeColumns.split(padShown, width: 402) == nil)
+var padNoSide = HomeLayout.defaults(.phone)
+padNoSide.setVisible(.week, false); padNoSide.setVisible(.dictations, false)
+check("iPad wide: nothing for the right column, one column", HomeColumns.split(padNoSide.shown, width: 1210) == nil)
+var padNoMain = HomeLayout.defaults(.phone)
+padNoMain.setVisible(.recent, false)
+check("iPad wide: nothing for the left column, one column", HomeColumns.split(padNoMain.shown, width: 1210) == nil)
+var padMoved = HomeLayout.defaults(.phone)
+padMoved.setVisible(.record, false)
+let movedSplit = HomeColumns.split(padMoved.shown, width: 1210)
+check("iPad wide: the tiles alone still lead", movedSplit?.top.map(\.section) == [.tiles])
+check("iPad wide: every shown section is drawn once", padSplit.map { ($0.top + $0.main + $0.side).map(\.section).sorted { $0.rawValue < $1.rawValue } } == padShown.map(\.section).sorted { $0.rawValue < $1.rawValue })
+
 print("\n\(passed) passed, \(failed) failed")
 exit(failed == 0 ? 0 : 1)

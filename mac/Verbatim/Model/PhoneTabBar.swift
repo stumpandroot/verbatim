@@ -88,12 +88,16 @@ enum PhoneTab: String, CaseIterable, Hashable, Sendable {
 
 /// The bar: Home, then the picked tabs in order.
 struct PhoneTabBar: Equatable, Sendable {
-    /// How many tabs fit after Home (four, so the bar holds five, the most the system shows without More).
-    static let maxMiddle = 4
+    /// True on an iPad: the app sets it once at launch (PhoneApp.swift), before the bar is read. An iPad's bar opens
+    /// into a sidebar, which has room for every page and kind.
+    static var onPad = false
+    /// How many tabs fit after Home: four on iPhone (so the bar holds five, the most the system shows without More);
+    /// every pickable tab on iPad.
+    static var maxMiddle: Int { onPad ? PhoneTab.pickable.count : 4 }
     /// The bar a new install starts with, and one that never picked its tabs (Library and Moments before the
-    /// consolidation).
-    static let defaultMiddle: [PhoneTab] = [.library, .thoughts]
-    static let `default` = PhoneTabBar(middle: defaultMiddle)
+    /// consolidation). An iPad starts with the pages its sidebar has room for; Journal joins from Settings.
+    static var defaultMiddle: [PhoneTab] { onPad ? [.library, .thoughts, .dictations, .projects] : [.library, .thoughts] }
+    static var `default`: PhoneTabBar { PhoneTabBar(middle: defaultMiddle) }
     /// The App Group key (a list of raw values for the middle tabs).
     static let key = "appearance.tabBar"
 

@@ -14,10 +14,10 @@ enum HomeSpacing {
         return item.headed ? 22 : 14
     }
 
-    /// Two sections share a band from this page width: an iPad in landscape, never an iPhone or an iPad in portrait.
-    static func pairs(width: CGFloat) -> Bool { width >= 960 }
-    /// The gap between two sections in a band.
-    static let pairGap: CGFloat = 18
+    /// The gap between Home's two columns on a wide page (`HomeColumns`).
+    static let columnGap: CGFloat = 18
+    /// The right column's width on a wide page: about two fifths of the page inside its margins, never under 300.
+    static func sideWidth(page: CGFloat) -> CGFloat { max(300, ((page - 40 - columnGap) * 0.4).rounded()) }
     /// Home's widest page on an iPad.
     static let maxPageWidth: CGFloat = 1180
 

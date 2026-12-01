@@ -736,6 +736,37 @@ enum HomeRows {
     }
 }
 
+// MARK: - Two columns on a wide iPad page
+
+/// Home on a wide iPad page (landscape, or a 13-inch iPad in portrait): the Record card and the tiles run across the top
+/// while they lead the layout, then two columns. The right column takes This week, Recent dictations, Today's thoughts,
+/// and Journal, in the layout's order; the left takes the rest (Recent recordings and the kinds' sections). This week is
+/// always its card there: a Compact strip is made for a full-width band. With nothing for one of the columns, or on a
+/// narrower page, Home stays one column.
+enum HomeColumns {
+    static let sideSections: Set<HomeSection> = [.week, .dictations, .thoughts, .journal]
+    /// An 11-inch iPad in landscape with its sidebar open is about 885 points across; in portrait, 834.
+    static let minWidth: Double = 860
+
+    struct Split: Equatable, Sendable {
+        var top: [HomeLayout.Item]
+        var main: [HomeLayout.Item]
+        var side: [HomeLayout.Item]
+    }
+
+    static func split(_ shown: [HomeLayout.Item], width: Double) -> Split? {
+        guard width >= minWidth else { return nil }
+        let top = Array(shown.prefix { $0.section == .record || $0.section == .tiles })
+        let rest = shown.dropFirst(top.count)
+        let main = rest.filter { !sideSections.contains($0.section) }
+        let side = rest.filter { sideSections.contains($0.section) }.map { item in
+            item.section == .week ? HomeLayout.Item(section: .week, visible: item.visible, size: .large) : item
+        }
+        guard !main.isEmpty, !side.isEmpty else { return nil }
+        return Split(top: top, main: main, side: side)
+    }
+}
+
 // MARK: - The store
 
 #if canImport(Combine)
