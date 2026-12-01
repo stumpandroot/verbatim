@@ -2416,10 +2416,16 @@ enum PhoneUITest {
         app.tab = .library
         app.libraryFilterRequest = "all"
         await show("L04-library")
+        Log.note("UITEST \(app.librarySplit ? "PASS" : "FAIL") pad landscape: the Library shows its two columns")
         if let rich = app.store.live.first(where: { $0.title == "Lapp Wagons catalog call" }) {
-            app.libraryPath.append(rich.id)
+            // A recording chosen in the list opens beside it, never over it.
+            app.open(rich.id)
+            await show("L04b-library-chosen")
+            Log.note("UITEST \(app.libraryDetail == rich.id && app.libraryPath.isEmpty ? "PASS" : "FAIL") pad landscape: a recording chosen in the Library opens beside the list")
+            app.tab = .home
+            app.homePath.append(rich.id)
             await show("L05-transcript")
-            app.libraryPath = NavigationPath()
+            app.homePath = NavigationPath()
             try? await Task.sleep(nanoseconds: 500_000_000)
         }
         app.tab = .home

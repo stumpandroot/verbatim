@@ -57,6 +57,43 @@ private extension View {
     func padTabStyle() -> some View { modifier(PadTabStyle()) }
 }
 
+/// An iPad's Library on a wide page (`LibraryColumns`): the list in a fixed column, and the chosen recording beside it in
+/// its own stack, so its Share and More sit over the recording. With nothing chosen, the newest recording shows. On a
+/// narrower page, only the list's stack, as on iPhone.
+private struct LibrarySplit<List: View>: View {
+    @Environment(PhoneState.self) var app
+    @ViewBuilder var list: () -> List
+    @State private var wide = false
+
+    /// The recording beside the list: the chosen one while it's still in the library, otherwise the newest.
+    private var shown: UUID? {
+        if let id = app.libraryDetail, app.store.live.contains(where: { $0.id == id }) { return id }
+        return app.store.live.filter { !$0.isDictation }.max { $0.createdAt < $1.createdAt }?.id
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            list().frame(width: wide ? CGFloat(LibraryColumns.listWidth) : nil)
+            if wide {
+                Rectangle().fill(Refined.separator).frame(width: 1).ignoresSafeArea()
+                NavigationStack {
+                    Group {
+                        if let id = shown {
+                            TranscriptScreen(id: id).id(id)
+                        } else {
+                            RefinedEmptyState(art: .iconLibrary, title: "Nothing here yet", message: "Your recordings open here.")
+                                .frame(maxWidth: .infinity, maxHeight: .infinity).background(Refined.paper.ignoresSafeArea())
+                        }
+                    }
+                    .phoneRoutes()
+                }
+            }
+        }
+        .onGeometryChange(for: Bool.self) { LibraryColumns.splits(width: Double($0.size.width)) } action: { wide = $0; app.librarySplit = $0 }
+        .onDisappear { app.librarySplit = false }
+    }
+}
+
 struct PhoneRoot: View {
     @Environment(PhoneState.self) var app
     /// Watched directly (PhoneState doesn't pass its changes on): a recording keeps Record's accessory on
@@ -106,12 +143,21 @@ struct PhoneRoot: View {
     /// November 8, 2026): switching tabs is one of the most frequent things you do. The tab bar animates its own
     /// selection.
     private func tabRoot(_ t: PhoneState.Tab) -> some View {
-        NavigationStack(path: app.pathBinding(t)) { rootScreen(t).phoneRoutes() }
+        tabStack(t)
             .tint(Refined.accentText)
             // The toast at the bottom, inside the tab's safe area, so it sits above the tab bar, Record's accessory,
             // and the bar before iOS 26 (applied before `miniRecorderInset` for that), clear of Back and More (IP-02).
             .overlay(alignment: .bottom) { if t == app.tab { PhoneToastView() } }
             .miniRecorderInset(t)
+    }
+
+    /// The tab's stack. An iPad's Library gets its second column on a wide page (`LibrarySplit`).
+    @ViewBuilder private func tabStack(_ t: PhoneState.Tab) -> some View {
+        if t == .library, RecordingInputRules.onPad {
+            LibrarySplit { NavigationStack(path: app.pathBinding(t)) { rootScreen(t).phoneRoutes() } }
+        } else {
+            NavigationStack(path: app.pathBinding(t)) { rootScreen(t).phoneRoutes() }
+        }
     }
 
     @ViewBuilder private func rootScreen(_ t: PhoneState.Tab) -> some View {

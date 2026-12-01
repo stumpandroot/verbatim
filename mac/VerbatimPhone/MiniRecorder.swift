@@ -279,6 +279,9 @@ extension PhoneState {
     /// A transcript's or Audio only screen's tab bar: hidden while you read, except from iOS 26 while a recording
     /// exists, when it stays to carry the minimized recorder in its accessory (`RecordChromeRule`).
     var readingTabBar: Visibility {
+        // An iPad's bar is its way between pages (a sidebar, or the bar across the top), and its wide Library always
+        // has a recording open beside the list, so the bar stays.
+        if RecordingInputRules.onPad { return .visible }
         RecordChromeRule.readingHidesTabBar(recording: recordingActive, systemAccessory: RecordPlacement.systemAccessory)
             ? .hidden : .visible
     }

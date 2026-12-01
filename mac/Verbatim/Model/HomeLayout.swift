@@ -754,6 +754,9 @@ enum HomeColumns {
         var side: [HomeLayout.Item]
     }
 
+    /// Recent recordings' rows: three, or six in the left column of a wide page, which runs beside two sections.
+    static func recentRows(wide: Bool) -> Int { wide ? 6 : 3 }
+
     static func split(_ shown: [HomeLayout.Item], width: Double) -> Split? {
         guard width >= minWidth else { return nil }
         let top = Array(shown.prefix { $0.section == .record || $0.section == .tiles })
@@ -765,6 +768,14 @@ enum HomeColumns {
         guard !main.isEmpty, !side.isEmpty else { return nil }
         return Split(top: top, main: main, side: side)
     }
+}
+
+/// The Library on a wide iPad page: the list keeps a fixed column on the left and the chosen recording opens beside it.
+/// On a narrower page (an 11-inch iPad in portrait, every iPhone), a recording opens over the list as before.
+enum LibraryColumns {
+    static let minWidth: Double = 860
+    static let listWidth: Double = 380
+    static func splits(width: Double) -> Bool { width >= minWidth }
 }
 
 // MARK: - The store

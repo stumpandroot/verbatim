@@ -22,6 +22,9 @@ final class PhoneState {
     /// Each tab keeps its own navigation stack.
     var homePath = NavigationPath()
     var libraryPath = NavigationPath()
+    /// An iPad's wide Library (`LibraryColumns`): whether the two columns are showing, and the recording in the right one.
+    var librarySplit = false
+    var libraryDetail: UUID? = nil
     var thoughtsPath = NavigationPath()
     var journalPath = NavigationPath()
     var dictationsPath = NavigationPath()
@@ -349,6 +352,8 @@ final class PhoneState {
 
     func open(_ id: UUID, segment: UUID? = nil) {
         focusSegment = segment
+        // An iPad's wide Library: a recording chosen from the list opens beside it (LibrarySplit, PhoneApp.swift).
+        if librarySplit, !showSettings, tab == .library, libraryPath.isEmpty { libraryDetail = id; return }
         pushHere(id)
     }
 

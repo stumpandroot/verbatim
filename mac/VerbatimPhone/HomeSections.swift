@@ -16,8 +16,9 @@ enum HomeSpacing {
 
     /// The gap between Home's two columns on a wide page (`HomeColumns`).
     static let columnGap: CGFloat = 18
-    /// The right column's width on a wide page: about two fifths of the page inside its margins, never under 300.
-    static func sideWidth(page: CGFloat) -> CGFloat { max(300, ((page - 40 - columnGap) * 0.4).rounded()) }
+    /// The right column's width on a wide page: a little under half of the page inside its margins (a dictation's
+    /// words need the room), never under 320.
+    static func sideWidth(page: CGFloat) -> CGFloat { max(320, ((page - 40 - columnGap) * 0.46).rounded()) }
     /// Home's widest page on an iPad.
     static let maxPageWidth: CGFloat = 1180
 
@@ -189,6 +190,8 @@ private struct HomeDictationRow: View {
                         Text(HomeDictationText.preview(transcript))
                             .refinedFont(.body).foregroundStyle(Refined.ink)
                             .lineLimit(large ? 2 : 1).multilineTextAlignment(.leading)
+                            // In a narrow column (an iPad's right column), the words wrap to their second line.
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     if large {
                         HStack(spacing: 0) {

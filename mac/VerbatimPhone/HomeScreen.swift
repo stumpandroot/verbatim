@@ -337,7 +337,9 @@ struct HomeScreen: View {
     /// line; Compact: one line each with the kind's dot. A recording with filler words gets Clean up, which opens its
     /// Cleaned text.
     private func recent(_ size: HomeCardSize) -> some View {
-        let items = Array(Self.recentItems(app.store, layout: layouts.layout).prefix(3))
+        // A wide iPad page's left column has room for more than the usual three.
+        let wide = HomeColumns.split(HomeSpacing.drawn(layouts.layout), width: Double(pageWidth)) != nil
+        let items = Array(Self.recentItems(app.store, layout: layouts.layout).prefix(HomeColumns.recentRows(wide: wide)))
         let large = size == .large
         return VStack(alignment: .leading, spacing: 6) {
             SectionTitle("Recent", link: "See all") { app.go(.library) }
