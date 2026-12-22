@@ -1,5 +1,6 @@
 import Foundation
 import AVFoundation
+import CoreML
 import FluidAudio
 
 /// Parakeet (NVIDIA, via FluidAudio Core ML) with real word timings. Models cache under Application Support.
@@ -817,7 +818,9 @@ actor FluidDiarizer: DiarizationEngine {
 
     /// Turns plus one voice embedding per speaker (VoiceProfile compares them with yours). Empty where the diarizer
     /// could crash.
-    func diarizeDetailed(url: URL, progress: @escaping @Sendable (EngineProgress) -> Void) async throws -> DiarizationOutput {
+    /// `fraction` gets the share of the recording heard so far (0…1), many times a second.
+    func diarizeDetailed(url: URL, progress: @escaping @Sendable (EngineProgress) -> Void,
+                         fraction: (@Sendable (Double) -> Void)? = nil) async throws -> DiarizationOutput {
         guard Self.isSupported else {
             Log.note("diarize skipped: speaker labels need macOS 15")
             return DiarizationOutput(turns: [], embeddings: [:])
@@ -827,7 +830,9 @@ actor FluidDiarizer: DiarizationEngine {
         defer { release() }
         let m = try await prepared(progress)
         progress(.diarizing)
-        return Self.output(try await m.process(url))
+        return Self.output(try await m.process(url, progressCallback: { done, total in
+            fraction?(total > 0 ? min(1, Double(done) / Double(total)) : 0)
+        }))
     }
 
     /// The same analysis on 16 kHz mono samples already in memory (voice profile enrollment, dictation).
@@ -866,7 +871,15 @@ actor FluidDiarizer: DiarizationEngine {
         let downloads = !LocalOnly.modelReady("diarizer")
         var download: UUID?
         if downloads { download = try NetworkGate.begin(.modelDownload, host: "huggingface.co") }
+        #if os(iOS)
+        // iOS refuses GPU work from an app in the background, and FluidAudio's default (`.all`) may choose the GPU.
+        // The Neural Engine and CPU keep going with the phone locked, as Parakeet's models do.
+        let compute = MLModelConfiguration()
+        compute.computeUnits = .cpuAndNeuralEngine
+        try await d.prepareModels(directory: dir, configuration: compute)
+        #else
         try await d.prepareModels(directory: dir)
+        #endif
         LocalOnly.markModelReady("diarizer")
         if downloads { NetworkGate.addBytes(download, ModelFiles.bytes(in: dir)) }
         manager = d

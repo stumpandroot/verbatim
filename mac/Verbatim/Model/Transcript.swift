@@ -611,13 +611,16 @@ struct SpeakerPassMark: Codable, Equatable {
     /// The step ended with fewer than two voices on a recording that likely holds more: the transcript says so, with
     /// Try again, until you dismiss it. Nothing runs again on its own.
     var oneVoice = false
+    /// The iPhone couldn't finish the step and asks a Mac to do it. Stays set while the Mac works, so one a quit
+    /// interrupted is picked up again; `device` and `tries` are then the Mac's. Older builds ignore it.
+    var wantsMac = false
 
     /// Automatic starts per transcript: the first run and one more at launch. A step that stops the app twice
     /// (memory, on a long recording) isn't started a third time on its own.
     static let automaticTries = 2
 
-    init(device: String, tries: Int = 1, failed: Bool = false, oneVoice: Bool = false) {
-        self.device = device; self.tries = tries; self.failed = failed; self.oneVoice = oneVoice
+    init(device: String, tries: Int = 1, failed: Bool = false, oneVoice: Bool = false, wantsMac: Bool = false) {
+        self.device = device; self.tries = tries; self.failed = failed; self.oneVoice = oneVoice; self.wantsMac = wantsMac
     }
 
     init(from d: Decoder) throws {
@@ -626,6 +629,7 @@ struct SpeakerPassMark: Codable, Equatable {
         tries = (try? c.decodeIfPresent(Int.self, forKey: .tries)) ?? 1
         failed = (try? c.decodeIfPresent(Bool.self, forKey: .failed)) ?? false
         oneVoice = (try? c.decodeIfPresent(Bool.self, forKey: .oneVoice)) ?? false
+        wantsMac = (try? c.decodeIfPresent(Bool.self, forKey: .wantsMac)) ?? false
     }
 }
 
@@ -640,8 +644,20 @@ enum SpeakerPassRules {
     }
 
     static func atLaunch(_ t: Transcript, device: String) -> AtLaunch {
-        guard let mark = t.speakerPass, mark.device == device, !mark.failed, !mark.oneVoice, canFind(t) else { return .nothing }
+        guard let mark = t.speakerPass, mark.device == device, !mark.failed, !mark.oneVoice, !mark.wantsMac, canFind(t) else { return .nothing }
         return mark.tries < SpeakerPassMark.automaticTries ? .runAgain : .markFailed
+    }
+
+    /// What a Mac does with a step an iPhone handed over: takes it, once more if a quit interrupted it, then says it
+    /// failed.
+    static func onMac(_ t: Transcript, device: String) -> AtLaunch {
+        guard let mark = t.speakerPass, mark.wantsMac, !mark.failed, !mark.oneVoice, canFind(t) else { return .nothing }
+        return mark.device != device || mark.tries < SpeakerPassMark.automaticTries ? .runAgain : .markFailed
+    }
+
+    /// "Waiting for your Mac to find speakers" with Try here shows under the title.
+    static func showsWaitingForMac(_ t: Transcript) -> Bool {
+        t.speakerPass?.wantsMac == true && t.speakerPass?.failed != true && t.stage == nil && canFind(t)
     }
 
     /// "Couldn't find speakers" with Try again shows under the title.

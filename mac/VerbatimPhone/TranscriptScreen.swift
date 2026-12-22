@@ -414,6 +414,16 @@ struct TranscriptScreen: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 4)
             .refinedSurface(Refined.card, radius: RefinedPlatform.radius(.card))
+        } else if SpeakerPassRules.showsWaitingForMac(t) {
+            // The speaker step couldn't finish here, so the Mac does it; Try here runs it on this iPhone again.
+            HStack(spacing: 8) {
+                Text("Waiting for your Mac to find speakers").refinedFont(.hint).foregroundStyle(Refined.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Button("Try here") { app.findSpeakers(t.id) }.buttonStyle(RefinedActionStyle())
+            }
+            .padding(.horizontal, 12).padding(.vertical, 4)
+            .refinedSurface(Refined.card, radius: RefinedPlatform.radius(.card))
         } else if SpeakerPassRules.showsOneVoice(t) {
             // The speaker step found one voice where more were likely: said plainly, with Try again and a dismiss.
             HStack(spacing: 8) {

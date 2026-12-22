@@ -187,6 +187,25 @@ do {
     t.stage = "Finding speakers"
     check("speaker step: no failure line while it runs", !SpeakerPassRules.showsFailure(t))
     t.stage = nil
+    // Handed to the Mac (SpeakerPassMark.wantsMac).
+    var handed = t
+    handed.speakerPass = SpeakerPassMark(device: "phone", tries: 2, wantsMac: true)
+    check("speaker step: handed over, the iPhone waits and shows no failure",
+          SpeakerPassRules.atLaunch(handed, device: "phone") == .nothing && SpeakerPassRules.showsWaitingForMac(handed) && !SpeakerPassRules.showsFailure(handed))
+    check("speaker step: the Mac takes one handed over", SpeakerPassRules.onMac(handed, device: "mac") == .runAgain)
+    check("speaker step: the Mac leaves one that wasn't handed over", SpeakerPassRules.onMac(t, device: "mac") == .nothing)
+    let handedBack = try JSONDecoder().decode(Transcript.self, from: try JSONEncoder().encode(handed))
+    check("speaker step: the handover is saved with the transcript", handedBack.speakerPass == handed.speakerPass)
+    handed.speakerPass = SpeakerPassMark(device: "mac", tries: 1, wantsMac: true)
+    check("speaker step: one a quit interrupted on the Mac runs once more", SpeakerPassRules.onMac(handed, device: "mac") == .runAgain)
+    handed.speakerPass?.tries = 2
+    check("speaker step: stopped twice on the Mac, it's marked failed", SpeakerPassRules.onMac(handed, device: "mac") == .markFailed)
+    handed.speakerPass?.failed = true
+    check("speaker step: failed on the Mac too, the iPhone offers Try again",
+          SpeakerPassRules.onMac(handed, device: "mac") == .nothing && SpeakerPassRules.showsFailure(handed) && !SpeakerPassRules.showsWaitingForMac(handed))
+    handed.speakerPass = SpeakerPassMark(device: "mac", wantsMac: true)
+    handed.speakers = [Speaker(id: "S1", name: "Speaker 1")]
+    check("speaker step: one that has speakers by now isn't taken", SpeakerPassRules.onMac(handed, device: "mac") == .nothing)
     var labeled = t
     labeled.speakers = [Speaker(id: "S1", name: "Speaker 1"), Speaker(id: "S2", name: "Speaker 2")]
     labeled.segments[0].speaker = "S1"

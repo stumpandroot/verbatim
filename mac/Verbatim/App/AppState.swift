@@ -113,6 +113,8 @@ final class AppState: DistinctTracking {
 
     /// Transcripts waiting to run, oldest first. One runs at a time.
     var queue: [UUID] { coordinator.queue }
+    /// Speaker steps from an iPhone waiting for their recording to come down (`claimIfPendingSpeakers`).
+    @ObservationIgnored var speakerClaims: Set<UUID> = []
     var runningID: UUID? { coordinator.runningID }
     /// Continue recording: the transcript the current recording will be added to.
     @ObservationIgnored @Distinct var continuing: UUID? = nil
@@ -209,7 +211,7 @@ final class AppState: DistinctTracking {
         SystemHooks.attach(self)
         // Links added on the iPhone wait for a Mac: claimed once the library has loaded, and whenever more arrive.
         // So do Whisper Turbo requests (Transcribe again on the iPhone, AppState+Turbo).
-        store.onRemoteChange = { [weak self] t in self?.claimIfPendingLink(t); self?.claimIfPendingRerun(t) }
+        store.onRemoteChange = { [weak self] t in self?.claimIfPendingLink(t); self?.claimIfPendingRerun(t); self?.claimIfPendingSpeakers(t) }
         // The queue, unfinished imports, link claims, and stills start once the library has loaded (the transcripts
         // are decoded off the main thread, after the first frame).
         store.whenLoaded { [weak self] in self?.resumeAfterLoad() }
@@ -241,6 +243,7 @@ final class AppState: DistinctTracking {
         if !UITest.enabled { DispatchQueue.main.async { MeetingSession.recoverLeftovers(app: self) } }
         DispatchQueue.main.async { for t in self.store.live where t.pendingLink { self.claimIfPendingLink(t) } }
         DispatchQueue.main.async { for t in self.store.live where t.rerunRequest != nil { self.claimIfPendingRerun(t) } }
+        DispatchQueue.main.async { for t in self.store.live where t.speakerPass?.wantsMac == true { self.claimIfPendingSpeakers(t) } }
         if !UITest.enabled { DispatchQueue.main.async { self.resumeLinkFetches() } }
         if !queue.isEmpty { Log.note("resuming queue: \(queue.count)"); DispatchQueue.main.async { self.pump() } }
         // Imports the app quit in the middle of start again (their placeholders are still "Importing").
