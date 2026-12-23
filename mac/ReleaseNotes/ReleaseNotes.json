@@ -1,6 +1,39 @@
 {
   "notes": [
     {
+      "build": "next",
+      "title": "Speakers in long meetings",
+      "items": [
+        {
+          "platforms": [
+            "iphone"
+          ],
+          "head": "Speakers with the phone locked",
+          "icon": "speakers",
+          "text": "Lock your iPhone while Verbose finds the speakers in a long recording.",
+          "detail": "The system's progress banner follows this step too."
+        },
+        {
+          "platforms": [
+            "iphone",
+            "mac"
+          ],
+          "head": "Your Mac can take over",
+          "icon": "sync",
+          "text": "When your iPhone can't finish finding speakers, your Mac does it.",
+          "detail": "It needs iCloud sync on and Verbose open on the Mac. Tap Try here to use the iPhone again."
+        },
+        {
+          "platforms": [
+            "mac"
+          ],
+          "head": "Cancel Find Speakers",
+          "icon": "speakers",
+          "text": "Cancel Find Speakers and the transcript stays as it was."
+        }
+      ]
+    },
+    {
       "build": "364",
       "date": "2026-11-20",
       "version": "1.0 beta",
