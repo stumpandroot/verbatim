@@ -55,22 +55,24 @@ final class PhoneBackgroundWork {
     private func adopt(_ task: BGContinuedProcessingTask) {
         guard isBusy() else { task.setTaskCompleted(success: true); bgSubmitted = false; return }
         bgTask = task
-        task.progress.totalUnitCount = 100
-        task.progress.completedUnitCount = 5
+        task.progress.totalUnitCount = 1000
+        task.progress.completedUnitCount = 50
         task.expirationHandler = { [weak self, weak task] in
             // iOS needs the time back. The job stops where it is; the next time Verbatim opens, a long recording
             // picks up after its last finished section (SectionCheckpoint), a short one starts again.
+            Log.note("continued processing: iOS ended it at \((task?.progress.completedUnitCount ?? 0) / 10)%")
             task?.setTaskCompleted(success: false)
             Task { @MainActor in self?.bgTask = nil; self?.bgSubmitted = false; self?.bgTicker?.invalidate() }
         }
         // The system banner expects steady progress. Long recordings report their share done after each section
-        // (`fraction`); in between, and for short ones, the bar creeps toward 95%.
+        // (`fraction`), and the speaker step as it listens (`speakers`); in between, and for short ones, the bar creeps
+        // toward 95%.
         bgTicker?.invalidate()
         bgTicker = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self, let task = self.bgTask as? BGContinuedProcessingTask else { return }
                 let p = task.progress
-                let ceiling = self.reported.map { min(95, $0 + 3) } ?? 95
+                let ceiling = self.reported.map { min(950, $0 + 30) } ?? 950
                 if p.completedUnitCount < ceiling {
                     p.completedUnitCount = min(ceiling, p.completedUnitCount + max(1, (ceiling - p.completedUnitCount) / 12))
                 }
@@ -78,16 +80,23 @@ final class PhoneBackgroundWork {
         }
     }
 
-    /// The running job's share done (0…1, nil when unknown), as a percentage the banner never goes back from.
+    /// The running job's share done, in thousandths the banner never goes back from: the words are the first 700, the
+    /// speaker step the next 250. (The words alone used to fill it to 95%, so it stood still while speakers were found.)
     private var reported: Int64? = nil
 
     /// Moves the system's progress bar to the job's real progress: a long recording reports after each section.
     func fraction(_ f: Double?) {
         guard let f else { return }
-        let percent = Int64(max(0, min(1, f)) * 95)
-        reported = percent
+        report(Int64(max(0, min(1, f)) * 700))
+    }
+
+    /// The same for the speaker step, which follows the words.
+    func speakers(_ f: Double) { report(700 + Int64(max(0, min(1, f)) * 250)) }
+
+    private func report(_ units: Int64) {
+        reported = units
         guard #available(iOS 26, *), let task = bgTask as? BGContinuedProcessingTask else { return }
-        if percent > task.progress.completedUnitCount { task.progress.completedUnitCount = percent }
+        if units > task.progress.completedUnitCount { task.progress.completedUnitCount = units }
     }
 
     /// Moves the system's progress banner along with the job's stage.

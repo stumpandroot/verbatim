@@ -1301,6 +1301,12 @@ extension PhoneState: TranscriptionHost {
     }
     func progress(_ id: UUID, label: String) { backgroundWork.title(label) }
     func progressFraction(_ id: UUID, _ fraction: Double?) { backgroundWork.fraction(fraction) }
+    func speakerFraction(_ id: UUID, _ fraction: Double) { backgroundWork.speakers(fraction) }
+    var macCanFindSpeakers: Bool { macCanTranscribe }
+    var conditions: String {
+        let where_ = UIApplication.shared.applicationState == .background ? "background" : "foreground"
+        return "(\(where_), \(os_proc_available_memory() / 1_048_576) MB free)"
+    }
 
     func offerParakeetV3(_ id: UUID, language: String?) {
         // One question at a time; a batch of recordings asks once.

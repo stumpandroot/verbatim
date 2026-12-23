@@ -37,6 +37,12 @@ protocol TranscriptionHost: AnyObject {
     func notify(_ message: String)
     /// The running job's share done (0…1) while it transcribes, or nil when it can't tell.
     func progressFraction(_ id: UUID, _ fraction: Double?)
+    /// The share of the recording the speaker step has heard (0…1), where it runs on its own.
+    func speakerFraction(_ id: UUID, _ fraction: Double)
+    /// Whether a Mac syncs this library and can finish a speaker step this device couldn't.
+    var macCanFindSpeakers: Bool { get }
+    /// Where the app stands (foreground or background, memory left), for the speaker step's log lines.
+    var conditions: String { get }
     /// The recording sounds like `language` (nil: not English, but unclear which), Parakeet v3 transcribes it, and
     /// v3 isn't downloaded. Offer the download; `rerun(_:language:)` transcribes it again with v3.
     func offerParakeetV3(_ id: UUID, language: String?)
@@ -44,6 +50,9 @@ protocol TranscriptionHost: AnyObject {
 
 extension TranscriptionHost {
     func progressFraction(_ id: UUID, _ fraction: Double?) {}
+    func speakerFraction(_ id: UUID, _ fraction: Double) {}
+    var macCanFindSpeakers: Bool { false }
+    var conditions: String { "" }
     func offerParakeetV3(_ id: UUID, language: String?) {
         let what = language.map(LanguageDetection.name) ?? "another language"
         notify("This recording sounds like \(what). Download Parakeet v3 in Settings to transcribe it.")
@@ -174,17 +183,17 @@ final class TranscriptionCoordinator: ObservableObject {
                 Log.note("speaker step: didn't end last time, running again")
                 queueSpeakerStep(t.id)
             case .markFailed:
-                Log.note("speaker step: stopped \(t.speakerPass?.tries ?? 0) times, waiting for Try again")
-                store.update(t.id) { $0.speakerPass?.failed = true }
+                Log.note("speaker step: stopped \(t.speakerPass?.tries ?? 0) times, not starting again on its own")
+                speakerStepFailed(t.id)
             }
         }
     }
 
     @discardableResult
-    private func queueSpeakerStep(_ id: UUID) -> Bool {
+    private func queueSpeakerStep(_ id: UUID, forPhone: Bool = false) -> Bool {
         guard let t = store.transcript(id), SpeakerPassRules.canFind(t), runningID != id, !queue.contains(id) else { return false }
         let tries = (t.speakerPass?.device == Device.id ? t.speakerPass?.tries ?? 0 : 0) + 1
-        store.update(id) { $0.stage = "Finding speakers"; $0.speakerPass = SpeakerPassMark(device: Device.id, tries: tries) }
+        store.update(id) { $0.stage = "Finding speakers"; $0.speakerPass = SpeakerPassMark(device: Device.id, tries: tries, wantsMac: forPhone) }
         speakerOnlyIDs.insert(id)
         queue.append(id)
         return true
@@ -194,6 +203,23 @@ final class TranscriptionCoordinator: ObservableObject {
     func findSpeakers(_ id: UUID) {
         guard FluidDiarizer.isSupported else { return }
         if queueSpeakerStep(id) { pump() }
+    }
+
+    /// A speaker step an iPhone couldn't finish, on this Mac. Its audio is already downloaded (`claimIfPendingSpeakers`).
+    func takeSpeakerStep(_ id: UUID) {
+        guard FluidDiarizer.isSupported, let t = store.transcript(id) else { return }
+        switch SpeakerPassRules.onMac(t, device: Device.id) {
+        case .nothing: break
+        case .runAgain:
+            guard queueSpeakerStep(id, forPhone: true) else { return }
+            Log.note("speaker step: taking over from an iPhone")
+            pump()
+        case .markFailed:
+            // Queued or running here right now: that run is the second try.
+            guard runningID != id, !queue.contains(id) else { return }
+            Log.note("speaker step: from an iPhone, stopped here too")
+            speakerStepFailed(id)
+        }
     }
 
     private func runSpeakerStep(_ id: UUID, _ t: Transcript, _ url: URL) {
@@ -225,6 +251,16 @@ final class TranscriptionCoordinator: ObservableObject {
     }
 
     private func speakerStepFailed(_ id: UUID) {
+        // The iPhone couldn't: a Mac that syncs this library takes it, and the transcript says it's waiting.
+        if config.speakerPass == .afterWords, host?.macCanFindSpeakers == true {
+            Log.note("speaker step: handed to the Mac")
+            store.update(id) { x in
+                x.stage = nil
+                x.speakerPass = SpeakerPassMark(device: Device.id, tries: x.speakerPass?.tries ?? 1, wantsMac: true)
+            }
+            host?.notify("Your Mac will find the speakers when Verbose is open there.")
+            return
+        }
         store.update(id) { x in
             x.stage = nil
             x.speakerPass = SpeakerPassMark(device: Device.id, tries: x.speakerPass?.tries ?? 1, failed: true)
@@ -238,7 +274,18 @@ final class TranscriptionCoordinator: ObservableObject {
         let began = Date()
         var found: DiarizationOutput?
         var failure: Error?
-        do { found = try await FluidDiarizer.shared.diarizeDetailed(url: work, progress: { _ in }) } catch { failure = error }
+        let steps = SpeakerStepSteps()
+        do {
+            found = try await FluidDiarizer.shared.diarizeDetailed(url: work, progress: { _ in }, fraction: { f in
+                guard let percent = steps.next(f) else { return }
+                Task { @MainActor in
+                    guard self.runToken == token else { return }
+                    self.host?.speakerFraction(id, f)
+                    // Every tenth is logged, so a step that stops the app leaves behind how far it got.
+                    if percent % 10 == 0, self.config.speakerPass == .afterWords { Log.note("speaker step \(percent)% \(self.host?.conditions ?? "")") }
+                }
+            })
+        } catch { failure = error }
         // Cancelled, or started again: that run owns the transcript now.
         guard runToken == token else { return }
         defer { finished(id, token: token) }
@@ -246,7 +293,7 @@ final class TranscriptionCoordinator: ObservableObject {
         guard let now = store.transcript(id), now.status == .ready, now.jobIsMine() else { return }
         let seconds = Int(Date().timeIntervalSince(began))
         guard let found else {
-            Log.note("speaker step failed after \(seconds) s: \(failure.map { "\($0)" } ?? "no result")")
+            Log.note("speaker step failed after \(seconds) s at \(steps.percent)% \(host?.conditions ?? ""): \(failure.map { "\($0)" } ?? "no result")")
             speakerStepFailed(id)
             return
         }
@@ -430,7 +477,7 @@ final class TranscriptionCoordinator: ObservableObject {
             if runningID == id { stopRunning(); pump() }
             return
         }
-        if config.speakerPass == .afterWords, store.transcript(id)?.status == .ready {
+        if store.transcript(id)?.status == .ready {
             // The words are in; only the speaker pass was running. Stop it and keep the transcript.
             speakerOnlyIDs.remove(id)
             store.update(id) { $0.stage = nil; $0.speakerPass = nil }
@@ -962,5 +1009,19 @@ final class TranscriptionCoordinator: ObservableObject {
                 }
             }
         }
+    }
+}
+
+/// Whole percents of a speaker step, each reported once (FluidAudio reports many times a second, off the main thread).
+private final class SpeakerStepSteps: @unchecked Sendable {
+    private let lock = NSLock()
+    private var last = 0
+    var percent: Int { lock.lock(); defer { lock.unlock() }; return last }
+    func next(_ f: Double) -> Int? {
+        lock.lock(); defer { lock.unlock() }
+        let p = Int(max(0, min(1, f)) * 100)
+        guard p > last else { return nil }
+        last = p
+        return p
     }
 }

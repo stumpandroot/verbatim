@@ -44,4 +44,20 @@ extension AppState {
         Log.note("turbo: picking up a request from \(req.deviceName.isEmpty ? "another device" : req.deviceName)")
         coordinator.rerun(t.id, engine: req.engine, model: req.model)
     }
+
+    /// An iPhone couldn't finish finding speakers (`SpeakerPassMark.wantsMac`): this Mac does it once the recording is
+    /// down from iCloud. The wait is outside the queue, so other jobs keep running; a recording that doesn't arrive in
+    /// an hour is tried again at the next launch or the next change to the transcript.
+    func claimIfPendingSpeakers(_ t: Transcript) {
+        guard SpeakerPassRules.onMac(t, device: Device.id) != .nothing, !speakerClaims.contains(t.id),
+              runningID != t.id, !queue.contains(t.id), let url = store.audioURL(for: t) else { return }
+        let id = t.id
+        speakerClaims.insert(id)
+        Task { @MainActor in
+            let here = await Cloud.ensureDownloaded(url, timeout: 3600)
+            speakerClaims.remove(id)
+            guard here else { Log.note("speaker step: an iPhone's recording hasn't come down from iCloud"); return }
+            coordinator.takeSpeakerStep(id)
+        }
+    }
 }
