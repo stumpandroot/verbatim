@@ -1,6 +1,21 @@
 {
   "notes": [
     {
+      "build": "next",
+      "title": "Calls on Bluetooth headphones",
+      "items": [
+        {
+          "platforms": [
+            "mac"
+          ],
+          "head": "Calls on Bluetooth headphones",
+          "icon": "speakers",
+          "text": "Record a call on Bluetooth headphones and keep both sides to the end.",
+          "detail": "The other person's side came out too fast and stopped a third of the way through."
+        }
+      ]
+    },
+    {
       "build": "370",
       "date": "2026-12-23",
       "version": "1.0 beta",
