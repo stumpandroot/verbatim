@@ -310,7 +310,14 @@ final class ProcessTapCapture: @unchecked Sendable {
         let s = silence, since = startedAt
         lock.unlock()
         let now = HostClock.now()
-        return MeetingAlign.tapVerdict(elapsed: now - since, buffersArrived: s.buffers > 0, silence: s, now: now, targetPlaying: targetPlaying)
+        return MeetingAlign.tapVerdict(elapsed: now - since, buffersArrived: s.buffers > 0, silence: s, now: now, targetPlaying: targetPlaying,
+                                       tapHasWorked: Self.hasWorked)
+    }
+
+    /// A tap has heard real sound on this Mac (MeetingAlign.tapHasWorked).
+    static var hasWorked: Bool {
+        get { UserDefaults.standard.bool(forKey: "meetings.tapHasWorked") }
+        set { if newValue != hasWorked { UserDefaults.standard.set(newValue, forKey: "meetings.tapHasWorked") } }
     }
 
     /// What the tap has delivered so far, for the whole-call health check (RemoteEvidence).

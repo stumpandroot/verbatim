@@ -12,6 +12,15 @@
           "icon": "speakers",
           "text": "Record a call on Bluetooth headphones and keep both sides to the end.",
           "detail": "The other person's side came out too fast and stopped a third of the way through."
+        },
+        {
+          "platforms": [
+            "mac"
+          ],
+          "head": "Screen sharing while recording",
+          "icon": "settings",
+          "text": "Share your screen on a call that Verbose is recording.",
+          "detail": "A quiet start to a call could make the Mac's screen-sharing picker close."
         }
       ]
     },

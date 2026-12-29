@@ -97,6 +97,15 @@ do {
           MeetingAlign.tapVerdict(elapsed: 10, buffersArrived: true, silence: quiet, now: 9.9, targetPlaying: false) == .waiting)
     check("verdict: 30 s of zeros fails even when the app is quiet",
           MeetingAlign.tapVerdict(elapsed: 30, buffersArrived: true, silence: s, now: 29.9, targetPlaying: false) == .onlyZeros)
+    // A quiet start on a Mac where the tap has worked before isn't a missing permission (December 29, 2026).
+    check("verdict: a tap that has worked waits through a quiet start",
+          MeetingAlign.tapVerdict(elapsed: 60, buffersArrived: true, silence: s, now: 60, targetPlaying: true, tapHasWorked: true) == .waiting)
+    check("verdict: a tap that has worked still needs buffers",
+          MeetingAlign.tapVerdict(elapsed: 5, buffersArrived: false, silence: SilenceTracker(), now: 5, targetPlaying: true, tapHasWorked: true) == .noBuffers)
+    check("tap memory: real sound proves it", MeetingAlign.tapHasWorked(before: false, heardSignal: true, seconds: 10))
+    check("tap memory: a short quiet call keeps it", MeetingAlign.tapHasWorked(before: true, heardSignal: false, seconds: 60))
+    check("tap memory: a long call of zeros takes it back", !MeetingAlign.tapHasWorked(before: true, heardSignal: false, seconds: 600))
+    check("tap memory: silence proves nothing", !MeetingAlign.tapHasWorked(before: false, heardSignal: false, seconds: 60))
     check("verdict: no buffers after 5 s", MeetingAlign.tapVerdict(elapsed: 5, buffersArrived: false, silence: SilenceTracker(), now: 5, targetPlaying: nil) == .noBuffers)
 
     // Real audio: a quiet room's noise floor is nonzero, so it's not "only zeros", but below the audible floor it's silent.

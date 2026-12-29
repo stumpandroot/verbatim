@@ -254,6 +254,13 @@ enum TapVerdict: Equatable {
 }
 
 enum MeetingAlign {
+    /// Whether taps count as working from here on, after a call's tap track of `seconds`: real sound proves it, and a
+    /// long call of nothing but zeros takes it back (the permission may be off again), so the next call can fall back.
+    static func tapHasWorked(before: Bool, heardSignal: Bool, seconds: Double) -> Bool {
+        if heardSignal { return true }
+        return before && seconds < 300
+    }
+
     /// How long a tap may deliver only zeros before the session gives up on it when the app is playing sound.
     static let zeroGrace: Double = 5
     /// How long it may deliver only zeros when the app isn't known to be playing (people may just be quiet).
@@ -263,9 +270,14 @@ enum MeetingAlign {
     /// A constant offset leaves up to this much misalignment at the ends before resampling is worth it.
     static let residualLimit = 0.05
 
-    static func tapVerdict(elapsed: Double, buffersArrived: Bool, silence: SilenceTracker, now: Double, targetPlaying: Bool?) -> TapVerdict {
+    /// `tapHasWorked`: a tap has heard real sound on this Mac before, so System Audio Recording is on and zeros only
+    /// mean nobody is talking yet. The tap then stays: giving up on it opens a ScreenCaptureKit stream, and with one
+    /// open, macOS's screen-sharing picker crashed each time a call app asked for it (December 29, 2026).
+    static func tapVerdict(elapsed: Double, buffersArrived: Bool, silence: SilenceTracker, now: Double, targetPlaying: Bool?,
+                           tapHasWorked: Bool = false) -> TapVerdict {
         if silence.everNonZero { return .ok }
         if !buffersArrived { return elapsed >= zeroGrace ? .noBuffers : .waiting }
+        if tapHasWorked { return .waiting }
         if targetPlaying == true, silence.onlyZeros(for: zeroGrace, now: now) { return .onlyZeros }
         if silence.onlyZeros(for: zeroLimit, now: now) { return .onlyZeros }
         return .waiting
