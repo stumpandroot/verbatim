@@ -121,6 +121,51 @@ final class TrackClock: @unchecked Sendable {
     var framesSeen: Int64 { lock.lock(); defer { lock.unlock() }; return frames }
 }
 
+/// The sample rate a capture really delivers, measured from its buffers' host times. A tap reports the format it was
+/// made with (48 kHz), but its buffers come at the capture device's rate, and Bluetooth headphones on a call run at
+/// 16 or 24 kHz. Read as 48 kHz, 16 kHz audio plays three times too fast and fills a third of the call (December 28,
+/// 2026). Every buffer is measured, so headphones that change mode in the middle of a call are followed too.
+struct RateMeter: Equatable {
+    static let known: [Double] = [8_000, 11_025, 12_000, 16_000, 22_050, 24_000, 32_000, 44_100, 48_000, 88_200, 96_000, 176_400, 192_000]
+    /// How close a measurement must be to a known rate to count as it.
+    static let tolerance = 0.03
+    /// Seconds of buffers in one measurement. Two in a row must agree, so a dropout can't change the rate.
+    static let window: Double = 0.25
+
+    /// The rate to read buffers at.
+    private(set) var rate: Double
+    private var windowStart: Double?
+    private var windowFrames = 0
+    private var candidate: Double?
+
+    init(rate: Double) { self.rate = rate }
+
+    /// The known rate `measured` is, or nil when it isn't close to one (a gap, or bad timestamps).
+    static func snap(_ measured: Double) -> Double? {
+        guard measured.isFinite, let r = known.min(by: { abs($0 - measured) < abs($1 - measured) }) else { return nil }
+        return abs(r - measured) <= r * tolerance ? r : nil
+    }
+
+    /// One buffer of `count` frames whose first sample was heard at `bufferStart` (host seconds). True when the rate
+    /// changed; it applies from this buffer on.
+    mutating func feed(bufferStart: Double, frames count: Int) -> Bool {
+        guard count > 0 else { return false }
+        guard let since = windowStart, bufferStart > since else {
+            windowStart = bufferStart; windowFrames = count; candidate = nil
+            return false
+        }
+        let span = bufferStart - since
+        guard span >= Self.window else { windowFrames += count; return false }
+        // Up to this buffer's start: the frames before it, over the time they took.
+        let measured = Self.snap(Double(windowFrames) / span)
+        windowStart = bufferStart; windowFrames = count
+        guard let measured, measured != rate else { candidate = nil; return false }
+        guard candidate == measured else { candidate = measured; return false }
+        rate = measured; candidate = nil
+        return true
+    }
+}
+
 /// Silence on one track: how long since anything audible, and whether anything but exact zeros ever arrived.
 /// A Core Audio tap without permission delivers buffers of zeros, with no error.
 struct SilenceTracker: Equatable {
@@ -209,6 +254,13 @@ enum TapVerdict: Equatable {
 }
 
 enum MeetingAlign {
+    /// Whether taps count as working from here on, after a call's tap track of `seconds`: real sound proves it, and a
+    /// long call of nothing but zeros takes it back (the permission may be off again), so the next call can fall back.
+    static func tapHasWorked(before: Bool, heardSignal: Bool, seconds: Double) -> Bool {
+        if heardSignal { return true }
+        return before && seconds < 300
+    }
+
     /// How long a tap may deliver only zeros before the session gives up on it when the app is playing sound.
     static let zeroGrace: Double = 5
     /// How long it may deliver only zeros when the app isn't known to be playing (people may just be quiet).
@@ -218,9 +270,14 @@ enum MeetingAlign {
     /// A constant offset leaves up to this much misalignment at the ends before resampling is worth it.
     static let residualLimit = 0.05
 
-    static func tapVerdict(elapsed: Double, buffersArrived: Bool, silence: SilenceTracker, now: Double, targetPlaying: Bool?) -> TapVerdict {
+    /// `tapHasWorked`: a tap has heard real sound on this Mac before, so System Audio Recording is on and zeros only
+    /// mean nobody is talking yet. The tap then stays: giving up on it opens a ScreenCaptureKit stream, and with one
+    /// open, macOS's screen-sharing picker crashed each time a call app asked for it (December 29, 2026).
+    static func tapVerdict(elapsed: Double, buffersArrived: Bool, silence: SilenceTracker, now: Double, targetPlaying: Bool?,
+                           tapHasWorked: Bool = false) -> TapVerdict {
         if silence.everNonZero { return .ok }
         if !buffersArrived { return elapsed >= zeroGrace ? .noBuffers : .waiting }
+        if tapHasWorked { return .waiting }
         if targetPlaying == true, silence.onlyZeros(for: zeroGrace, now: now) { return .onlyZeros }
         if silence.onlyZeros(for: zeroLimit, now: now) { return .onlyZeros }
         return .waiting

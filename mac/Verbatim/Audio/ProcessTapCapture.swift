@@ -71,7 +71,10 @@ final class ProcessTapCapture: @unchecked Sendable {
     private var tappedObjects: [AudioObjectID] = []
     private var writer: RecordingWriter?
     private var url: URL?
+    /// How the buffers are read: the tap's format at the rate the capture device really delivers (`meter`). Changed
+    /// only on the tap's queue once it's running.
     private var format: AVAudioFormat?
+    private var meter = RateMeter(rate: 48_000)
     // Guarded by `lock`: written on the tap's queue, read by the session.
     private var silence = SilenceTracker()
     private var level: Float = 0
@@ -128,7 +131,6 @@ final class ProcessTapCapture: @unchecked Sendable {
         do {
             var asbd = try Self.tapFormat(tap)
             guard let f = AVAudioFormat(streamDescription: &asbd) else { throw Failure("The tap's audio format isn't supported.") }
-            format = f
             Log.noteNow("meeting tap: tap format \(Int(f.sampleRate)) Hz, \(f.channelCount) ch, \(f.commonFormat == .pcmFormatFloat32 ? "float" : "other")")
 
             guard let output = Self.defaultOutputDevice(), let outputUID = AudioDevices.deviceUID(output) else {
@@ -149,8 +151,16 @@ final class ProcessTapCapture: @unchecked Sendable {
             guard status == noErr, device != kAudioObjectUnknown else { throw Failure("Couldn't create the capture device.", status) }
             aggregateID = device
 
-            let w = try RecordingWriter(url: url, inputFormat: f, segmented: true)
+            // The buffers come at the capture device's rate, whatever the tap's format says: 16 or 24 kHz on
+            // Bluetooth headphones in a call. `receive` keeps measuring it.
+            var actual = f
+            if let rate = AudioDevices.nominalSampleRate(device), rate != f.sampleRate, let g = Self.format(f, at: rate) {
+                actual = g
+                Log.noteNow("meeting tap: the capture device runs at \(Int(rate)) Hz, not the tap's \(Int(f.sampleRate)) Hz; reading it at \(Int(rate)) Hz")
+            }
+            let w = try RecordingWriter(url: url, inputFormat: actual, segmented: true)
             lock.lock()
+            format = actual; meter = RateMeter(rate: actual.sampleRate)
             writer = w; self.url = url; silence = SilenceTracker(); level = 0; isPaused = false
             startedAt = HostClock.now()
             lock.unlock()
@@ -246,17 +256,29 @@ final class ProcessTapCapture: @unchecked Sendable {
     /// and keeps the level, the silence tracker, and the clock.
     private func receive(_ input: UnsafePointer<AudioBufferList>, _ time: UnsafePointer<AudioTimeStamp>) {
         lock.lock()
-        let w = writer, f = format, paused = isPaused
+        let w = writer, known = format, paused = isPaused
         lock.unlock()
-        guard let w, let f, let buffer = AVAudioPCMBuffer(pcmFormat: f, bufferListNoCopy: input, deallocator: nil), buffer.frameLength > 0 else { return }
+        guard let w, var f = known, var buffer = AVAudioPCMBuffer(pcmFormat: f, bufferListNoCopy: input, deallocator: nil), buffer.frameLength > 0 else { return }
         let frames = Int(buffer.frameLength)
+        let ts = time.pointee
+        let timed = ts.mFlags.contains(.hostTimeValid) && ts.mHostTime > 0
+        let host = timed ? HostClock.seconds(ts.mHostTime) : HostClock.now()
+        // Only real timestamps measure the rate: the time a buffer was handled jitters too much.
+        if timed {
+            lock.lock()
+            let changed = meter.feed(bufferStart: host, frames: frames), rate = meter.rate
+            lock.unlock()
+            if changed, let g = Self.format(f, at: rate), let again = AVAudioPCMBuffer(pcmFormat: g, bufferListNoCopy: input, deallocator: nil) {
+                Log.note("meeting tap: buffers arrive at \(Int(rate)) Hz, not \(Int(f.sampleRate)) Hz; reading them at \(Int(rate)) Hz from here")
+                f = g; buffer = again
+                lock.lock(); format = g; lock.unlock()
+            }
+        }
         var peak: Float = 0
         if let ch = buffer.floatChannelData {
             let stride = buffer.stride
             for c in 0..<Int(f.channelCount) { for i in 0..<frames { peak = max(peak, abs(ch[c][i * stride])) } }
         }
-        let ts = time.pointee
-        let host = ts.mFlags.contains(.hostTimeValid) && ts.mHostTime > 0 ? HostClock.seconds(ts.mHostTime) : HostClock.now()
         let v = w.write(buffer)
         if !paused { clock.mark(bufferStart: host, frames: frames, sampleRate: f.sampleRate) }
         lock.lock()
@@ -288,7 +310,14 @@ final class ProcessTapCapture: @unchecked Sendable {
         let s = silence, since = startedAt
         lock.unlock()
         let now = HostClock.now()
-        return MeetingAlign.tapVerdict(elapsed: now - since, buffersArrived: s.buffers > 0, silence: s, now: now, targetPlaying: targetPlaying)
+        return MeetingAlign.tapVerdict(elapsed: now - since, buffersArrived: s.buffers > 0, silence: s, now: now, targetPlaying: targetPlaying,
+                                       tapHasWorked: Self.hasWorked)
+    }
+
+    /// A tap has heard real sound on this Mac (MeetingAlign.tapHasWorked).
+    static var hasWorked: Bool {
+        get { UserDefaults.standard.bool(forKey: "meetings.tapHasWorked") }
+        set { if newValue != hasWorked { UserDefaults.standard.set(newValue, forKey: "meetings.tapHasWorked") } }
     }
 
     /// What the tap has delivered so far, for the whole-call health check (RemoteEvidence).
@@ -344,6 +373,13 @@ final class ProcessTapCapture: @unchecked Sendable {
     static func defaultOutputDevice() -> AudioDeviceID? {
         let id = uint32(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDefaultOutputDevice)
         return id.flatMap { $0 == kAudioObjectUnknown ? nil : $0 }
+    }
+
+    /// `f` at another sample rate.
+    private static func format(_ f: AVAudioFormat, at rate: Double) -> AVAudioFormat? {
+        var asbd = f.streamDescription.pointee
+        asbd.mSampleRate = rate
+        return AVAudioFormat(streamDescription: &asbd)
     }
 
     private static func tapFormat(_ tap: AudioObjectID) throws -> AudioStreamBasicDescription {

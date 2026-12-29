@@ -97,6 +97,15 @@ do {
           MeetingAlign.tapVerdict(elapsed: 10, buffersArrived: true, silence: quiet, now: 9.9, targetPlaying: false) == .waiting)
     check("verdict: 30 s of zeros fails even when the app is quiet",
           MeetingAlign.tapVerdict(elapsed: 30, buffersArrived: true, silence: s, now: 29.9, targetPlaying: false) == .onlyZeros)
+    // A quiet start on a Mac where the tap has worked before isn't a missing permission (December 29, 2026).
+    check("verdict: a tap that has worked waits through a quiet start",
+          MeetingAlign.tapVerdict(elapsed: 60, buffersArrived: true, silence: s, now: 60, targetPlaying: true, tapHasWorked: true) == .waiting)
+    check("verdict: a tap that has worked still needs buffers",
+          MeetingAlign.tapVerdict(elapsed: 5, buffersArrived: false, silence: SilenceTracker(), now: 5, targetPlaying: true, tapHasWorked: true) == .noBuffers)
+    check("tap memory: real sound proves it", MeetingAlign.tapHasWorked(before: false, heardSignal: true, seconds: 10))
+    check("tap memory: a short quiet call keeps it", MeetingAlign.tapHasWorked(before: true, heardSignal: false, seconds: 60))
+    check("tap memory: a long call of zeros takes it back", !MeetingAlign.tapHasWorked(before: true, heardSignal: false, seconds: 600))
+    check("tap memory: silence proves nothing", !MeetingAlign.tapHasWorked(before: false, heardSignal: false, seconds: 60))
     check("verdict: no buffers after 5 s", MeetingAlign.tapVerdict(elapsed: 5, buffersArrived: false, silence: SilenceTracker(), now: 5, targetPlaying: nil) == .noBuffers)
 
     // Real audio: a quiet room's noise floor is nonzero, so it's not "only zeros", but below the audible floor it's silent.
@@ -143,6 +152,52 @@ do {
     check("clock: empty buffers ignored", c.framesSeen == 960)
     c.reset()
     check("clock: reset", c.start == nil)
+}
+
+// MARK: Sample rate (Bluetooth headphones on a call deliver 16 or 24 kHz from a tap that says 48 kHz)
+
+do {
+    /// Feeds `seconds` of buffers at `rate`, with a small timestamp jitter; the time the meter switched, if it did.
+    func run(_ m: inout RateMeter, rate: Double, from t0: Double, seconds: Double, buffer: Int = 512, jitter: Double = 0.0002) -> Double? {
+        var t = t0, i = 0, switched: Double?
+        while t < t0 + seconds {
+            if m.feed(bufferStart: t + (i % 2 == 0 ? jitter : -jitter), frames: buffer) { switched = t - t0 }
+            t += Double(buffer) / rate; i += 1
+        }
+        return switched
+    }
+    for rate in [16_000.0, 24_000, 44_100] {
+        var m = RateMeter(rate: 48_000)
+        let at = run(&m, rate: rate, from: 7_000, seconds: 5)
+        check("rate: finds \(Int(rate)) Hz within a second", m.rate == rate && (at ?? 9) < 1, "\(m.rate) at \(at ?? -1)")
+    }
+    var steady = RateMeter(rate: 48_000)
+    check("rate: a tap at its own rate never changes", run(&steady, rate: 48_000, from: 0, seconds: 60) == nil && steady.rate == 48_000)
+    var drift = RateMeter(rate: 48_000)
+    check("rate: clock drift isn't a change", run(&drift, rate: 48_000 * 1.0005, from: 0, seconds: 60) == nil)
+    var there = RateMeter(rate: 48_000)
+    _ = run(&there, rate: 48_000, from: 0, seconds: 10)
+    _ = run(&there, rate: 16_000, from: 10, seconds: 10)
+    check("rate: headphones going into call mode mid-call", there.rate == 16_000)
+    _ = run(&there, rate: 48_000, from: 20, seconds: 10)
+    check("rate: and back out of it", there.rate == 48_000)
+    // One lost stretch makes one window look slow; it must not change the rate.
+    var gap = RateMeter(rate: 48_000)
+    _ = run(&gap, rate: 48_000, from: 0, seconds: 2)
+    let after = run(&gap, rate: 48_000, from: 2.5, seconds: 5)
+    check("rate: a dropout doesn't change it", after == nil && gap.rate == 48_000)
+    var back = RateMeter(rate: 48_000)
+    _ = back.feed(bufferStart: 10, frames: 512)
+    check("rate: a clock that goes backwards is ignored", !back.feed(bufferStart: 5, frames: 512) && back.rate == 48_000)
+    check("rate: between known rates is no rate", RateMeter.snap(20_000) == nil && RateMeter.snap(0) == nil && RateMeter.snap(.infinity) == nil)
+    // What the December 28 call recorded: 6,291 s of 16 kHz audio. The track's length must match the call's.
+    var call = RateMeter(rate: 48_000); let clock = TrackClock(); var t = 0.0, seconds = 0.0
+    while t < 6_291 {
+        _ = call.feed(bufferStart: t, frames: 512)
+        clock.mark(bufferStart: t, frames: 512, sampleRate: call.rate)
+        seconds += 512 / call.rate; t += 512 / 16_000
+    }
+    check("rate: a 105-minute call keeps its length", abs(seconds - 6_291) < 1, "\(seconds)")
 }
 
 // MARK: Sidecar round trip

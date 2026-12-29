@@ -336,6 +336,7 @@ final class MeetingSession: ObservableObject {
             switch verdict {
             case .ok:
                 verdictDone = true
+                ProcessTapCapture.hasWorked = true
                 Log.noteNow("meeting: the tap hears audio \(String(format: "%.1f", elapsed)) s in")
             case .waiting:
                 break
@@ -673,6 +674,7 @@ final class MeetingSession: ObservableObject {
         var systemClock: TrackClock?
         if #available(macOS 14.4, *), let t = tap {
             if let s = await t.stop() {
+                ProcessTapCapture.hasWorked = MeetingAlign.tapHasWorked(before: ProcessTapCapture.hasWorked, heardSignal: s.heardSignal, seconds: s.duration)
                 system = (s.url, s.duration); systemFrames = s.framesWritten; systemHeard = s.heardSignal; systemJoinFailed = s.joinFailed
             }
             systemClock = t.clock
