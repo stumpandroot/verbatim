@@ -134,6 +134,17 @@ check("stored round trip", KeyCombo(stored: ctrlOptD.stored) == ctrlOptD)
 check("stored garbage reads as nothing", KeyCombo(stored: "x:y") == nil && KeyCombo(stored: nil) == nil && KeyCombo(stored: "2:99") == nil)
 check("function keys are named", KeyNames.name(122) == "F1" && KeyNames.name(90) == "F20")
 
+// MARK: Taps
+
+typealias T = DictationTaps
+check("taps: the first press starts", T.act(listening: false, sinceLast: 100, lastStopped: false) == .start)
+check("taps: a double-tap keeps listening", T.act(listening: true, sinceLast: 0.25, lastStopped: false) == .ignore)
+check("taps: a later tap stops", T.act(listening: true, sinceLast: 4, lastStopped: false) == .stop)
+check("taps: a double-tap to stop doesn't start another", T.act(listening: false, sinceLast: 0.25, lastStopped: true) == .ignore)
+check("taps: nor while the last syllable is still recording", T.act(listening: true, sinceLast: 0.25, lastStopped: true) == .ignore)
+check("taps: a new dictation can start soon after a stop", T.act(listening: false, sinceLast: 0.6, lastStopped: true) == .start)
+check("taps: a quick press after a held dictation starts", T.act(listening: false, sinceLast: 0.3, lastStopped: false) == .start)
+
 // MARK: Conflicts
 
 check("⌘Space belongs to Spotlight", ShortcutCheck.check(KeyCombo(keyCode: 49, mods: [.command])) == .taken(owner: "Spotlight", sentence: "⌘Space opens Spotlight."))

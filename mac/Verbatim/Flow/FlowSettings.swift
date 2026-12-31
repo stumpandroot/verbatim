@@ -20,7 +20,7 @@ enum FlowMode: String, CaseIterable, Identifiable {
     /// The note for a hotkey that's a key, or for a mouse button ("button").
     func note(thing: String) -> String {
         switch self {
-        case .hybrid: return "Hold the \(thing) while you talk and let go to paste, or press it once to keep listening and again to paste."
+        case .hybrid: return "Hold the \(thing) while you talk and let go to paste, or tap it once or twice to keep listening, then tap again to paste."
         case .hold: return "Hold the \(thing) while you talk and let go to paste."
         case .toggle: return "Press the \(thing) to start listening, and press it again to paste."
         }
