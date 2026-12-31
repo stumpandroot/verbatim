@@ -1,6 +1,21 @@
 {
   "notes": [
     {
+      "build": "next",
+      "title": "Dictate without holding the key",
+      "items": [
+        {
+          "platforms": [
+            "mac"
+          ],
+          "head": "Double-tap to keep dictating",
+          "icon": "voice",
+          "text": "Double-tap the dictation key, let go, and talk as long as you like.",
+          "detail": "Tap it again to paste. Holding the key while you talk works as before."
+        }
+      ]
+    },
+    {
       "build": "372",
       "date": "2026-12-29",
       "version": "1.0 beta",

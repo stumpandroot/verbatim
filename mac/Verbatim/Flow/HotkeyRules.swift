@@ -65,6 +65,27 @@ struct KeyCombo: Codable, Hashable {
     }
 }
 
+/// What a press of the dictation key does when it isn't held: start, stop and paste, or nothing, because it's the
+/// second half of a double-tap. One tap or two keeps Verbose listening, and one tap or two stops it.
+enum DictationTaps {
+    enum Act: Equatable { case start, stop, ignore }
+
+    /// A press this soon after the one that started dictation is a double-tap, so it keeps listening.
+    static let startWindow = 0.5
+    /// Shorter after a stop, so the next dictation can start right away.
+    static let stopWindow = 0.35
+
+    /// - Parameters:
+    ///   - listening: hands-free dictation is on.
+    ///   - sinceLast: seconds since the last press began.
+    ///   - lastStopped: that press stopped a dictation.
+    static func act(listening: Bool, sinceLast: Double, lastStopped: Bool) -> Act {
+        if lastStopped, sinceLast < stopWindow { return .ignore }
+        if listening { return sinceLast < startWindow ? .ignore : .stop }
+        return .start
+    }
+}
+
 /// Key names by virtual key code (the US layout's labels, as macOS menus show them).
 enum KeyNames {
     static let space: UInt16 = 49, tab: UInt16 = 48, escape: UInt16 = 53, grave: UInt16 = 50

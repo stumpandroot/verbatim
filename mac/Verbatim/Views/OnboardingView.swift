@@ -152,7 +152,7 @@ struct OnboardingView: View {
                 }
             }
             .foregroundStyle(Refined.ink).padding(.top, 14).padding(.bottom, 6)
-            para(trusted ? "Let go, and your words land here. Tap the key once to keep listening hands-free; tap again to finish."
+            para(trusted ? "Let go, and your words land here. Tap the key once or twice to keep listening hands-free; tap again to finish."
                          : "Dictation needs Accessibility first. Go back a step to allow it, or skip this for now.")
             TextEditor(text: $practice)
                 .refinedFont(.body).foregroundStyle(Refined.ink).scrollContentBackground(.hidden).padding(10)

@@ -145,6 +145,8 @@ final class DictationController: ObservableObject {
     private var stoppedAtLimit = false
     private var startedAt: Date?
     private var lastPressTS: TimeInterval = 0
+    /// The last press stopped a dictation, so a second tap right after it does nothing.
+    private var lastPressStopped = false
     private var lastTrusted = false
     private var lastDuration: Double = 0
     /// Whether this dictation goes to today's Thoughts page (the page was open when it started), decided when it starts.
@@ -611,14 +613,18 @@ final class DictationController: ObservableObject {
         keyDown = true
         pressedTS = ts
         guard ts - lastPressTS > 0.15 else { return }
+        let sinceLast = ts - lastPressTS
         lastPressTS = ts
-        switch FlowSettings.shared.mode {
-        case .hold:
-            begin(handsFree: false, command: shift)
-        case .toggle:
-            if isListening { finish() } else { begin(handsFree: true, command: shift) }
-        case .hybrid:
-            if isListening && handsFree { finish() } else { begin(handsFree: false, command: shift) }
+        let mode = FlowSettings.shared.mode
+        if mode == .hold { begin(handsFree: false, command: shift); return }
+        // One tap or two keeps listening; one tap or two stops (DictationTaps).
+        let act = DictationTaps.act(listening: isListening && (handsFree || mode == .toggle), sinceLast: sinceLast,
+                                    lastStopped: lastPressStopped)
+        lastPressStopped = act == .stop
+        switch act {
+        case .ignore: Log.note("dictation: double-tap")
+        case .stop: finish()
+        case .start: begin(handsFree: mode == .toggle, command: shift)
         }
     }
 
