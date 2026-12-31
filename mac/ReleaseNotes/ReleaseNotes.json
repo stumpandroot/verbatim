@@ -1,7 +1,9 @@
 {
   "notes": [
     {
-      "build": "next",
+      "build": "373",
+      "date": "2026-12-31",
+      "version": "1.0 beta",
       "title": "Dictate without holding the key",
       "items": [
         {
